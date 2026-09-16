@@ -1928,20 +1928,57 @@
 
     }
   
-    /* Links */
-    .link-panel{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:hidden;}
-    .link-panel-title{font-weight:bold;font-size:1rem;color:#8fefff;text-shadow:0 0 8px rgba(0,234,255,.25);}
-    .link-input-row{display:flex;gap:8px;align-items:center;}
-    .link-input-row .memo-title-input{flex:1;}
-    .link-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:4px;}
-    .link-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,234,255,.14);border-radius:9px;background:rgba(255,255,255,.025);}
-    .link-item-main{flex:1;min-width:0;}
-    .link-item-title{color:#eef7ff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .link-item-url{color:#6f86a5;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .link-open-btn,.link-delete-btn{border:none;border-radius:7px;padding:7px 10px;cursor:pointer;background:rgba(0,234,255,.08);color:#d9faff;}
-    .link-delete-btn{background:rgba(255,80,100,.08);}
 
-  </style>
+/* =========================
+   Links
+   ========================= */
+.link-panel {
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.link-input-row {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.link-input-row .memo-title-input {
+  flex:1 1 220px;
+}
+.link-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+}
+.link-item-info {
+  min-width:0;
+  flex:1;
+}
+.link-item-name {
+  font-weight:700;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.link-item-url {
+  opacity:.65;
+  font-size:.85em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.link-item-actions {
+  display:flex;
+  gap:8px;
+}
+</style>
 </head>
 
 <body>
@@ -2169,9 +2206,21 @@
 
       <div class="tab-bar">
 
-        <button class="tab-btn active" onclick="switchTab(event, 'memoTab')" id="tabMemo">📝 メモ</button>
+        <button
+          class="tab-btn active"
+          onclick="switchTab(event, 'memoTab')"
+          id="tabMemo"
+        >
+          📝 メモ
+        </button>
 
-        <button class="tab-btn" onclick="switchTab(event, 'linkTab')" id="tabLink">🔗 リンク</button>
+        <button
+          class="tab-btn"
+          onclick="switchTab(event, 'linkTab')"
+          id="tabLink"
+        >
+          🔗 リンク
+        </button>
 
       </div>
 
@@ -2275,36 +2324,27 @@
 
       </div>
 
-      <div id="linkTab" class="tab-content">
+
+      <!-- =====================
+           Links
+           ===================== -->
+
+      <div
+        id="linkTab"
+        class="tab-content"
+      >
+
         <div class="link-panel">
-          <div class="link-panel-title">🔗 リンク</div>
-          <div class="link-input-row"><input id="linkTitleInput" class="memo-title-input" type="text" placeholder="リンク名..."></div>
-          <div class="link-input-row"><input id="linkUrlInput" class="memo-title-input" type="url" placeholder="https://example.com"><button id="addLinkBtn" class="memo-action-btn" type="button">＋ 追加</button></div>
-          <div id="linkList" class="link-list"></div>
+          <div class="memo-panel-title">🔗 リンク管理</div>
+          <div class="link-input-row">
+            <input type="text" id="linkNameInput" class="memo-title-input" placeholder="リンク名（例：Google）">
+            <input type="url" id="linkUrlInput" class="memo-title-input" placeholder="URL（https://...）">
+            <button class="btn" type="button" onclick="addLinkItem()">＋ 追加</button>
+          </div>
+          <div id="savedLinksList" class="saved-list"></div>
         </div>
+
       </div>
-
-
-
-      <!-- =====================
-           Document
-           ===================== -->
-
-      
-
-
-      <!-- =====================
-           Translation
-           ===================== -->
-
-      
-
-
-      <!-- =====================
-           Calculator
-           ===================== -->
-
-      
 
     </div>
 
@@ -2454,6 +2494,9 @@
 
         memoTab:
           "📝 メモ",
+
+        linkTab:
+          "🔗 リンク",
 
         docTab:
           "📄 ドキュメント",
@@ -3270,7 +3313,7 @@
       document.getElementById(
         'tabLink'
       ).textContent =
-        '🔗 リンク';
+        texts.linkTab;
 
 
       document.getElementById(
@@ -4753,21 +4796,6 @@
         );
 
     }
-
-
-    /* =========================
-       Links
-       ========================= */
-    const linkTitleInput=document.getElementById('linkTitleInput');
-    const linkUrlInput=document.getElementById('linkUrlInput');
-    const addLinkBtn=document.getElementById('addLinkBtn');
-    const linkList=document.getElementById('linkList');
-    function getSavedLinks(){try{return JSON.parse(localStorage.getItem('searchAiProLinks')||'[]')}catch(e){return[]}}
-    function saveLinks(links){localStorage.setItem('searchAiProLinks',JSON.stringify(links))}
-    function renderLinks(){const links=getSavedLinks();linkList.innerHTML='';if(!links.length){linkList.innerHTML='<div class="memo-empty">保存されたリンクはありません。</div>';return}links.forEach((link,index)=>{const item=document.createElement('div');item.className='link-item';const main=document.createElement('div');main.className='link-item-main';const title=document.createElement('div');title.className='link-item-title';title.textContent=link.title||link.url;const url=document.createElement('div');url.className='link-item-url';url.textContent=link.url;main.append(title,url);const open=document.createElement('button');open.className='link-open-btn';open.textContent='開く';open.onclick=()=>window.open(link.url,'_blank','noopener,noreferrer');const del=document.createElement('button');del.className='link-delete-btn';del.textContent='削除';del.onclick=()=>{const current=getSavedLinks();current.splice(index,1);saveLinks(current);renderLinks()};item.append(main,open,del);linkList.appendChild(item)})}
-    addLinkBtn.addEventListener('click',()=>{let url=linkUrlInput.value.trim();const title=linkTitleInput.value.trim();if(!url)return;if(!/^https?:\/\//i.test(url))url='https://'+url;try{new URL(url)}catch(e){alert('正しいURLを入力してください。');return}const links=getSavedLinks();links.unshift({title:title||url,url});saveLinks(links);linkTitleInput.value='';linkUrlInput.value='';renderLinks()});
-    linkUrlInput.addEventListener('keydown',e=>{if(e.key==='Enter')addLinkBtn.click()});
-    renderLinks();
 
 
     /* =========================
@@ -8916,7 +8944,79 @@
       }
     );
 
-  </script>
+  
+
+    /* =========================
+       Links
+       ========================= */
+
+    function getSavedLinks() {
+      try {
+        return JSON.parse(localStorage.getItem('search_ai_links') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLinks(links) {
+      localStorage.setItem('search_ai_links', JSON.stringify(links));
+    }
+
+    function addLinkItem() {
+      const nameInput = document.getElementById('linkNameInput');
+      const urlInput = document.getElementById('linkUrlInput');
+      const name = nameInput.value.trim();
+      let url = urlInput.value.trim();
+
+      if (!name || !url) {
+        alert('リンク名とURLを入力してください。');
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+      try { new URL(url); } catch (e) {
+        alert('正しいURLを入力してください。');
+        return;
+      }
+
+      const links = getSavedLinks();
+      links.unshift({ id: Date.now().toString(), name, url });
+      saveLinks(links);
+      nameInput.value = '';
+      urlInput.value = '';
+      renderSavedLinks();
+    }
+
+    function deleteLinkItem(id) {
+      saveLinks(getSavedLinks().filter(link => link.id !== id));
+      renderSavedLinks();
+    }
+
+    function renderSavedLinks() {
+      const container = document.getElementById('savedLinksList');
+      if (!container) return;
+      const links = getSavedLinks();
+      if (!links.length) {
+        container.innerHTML = '<div class="empty-state">保存されたリンクはありません。</div>';
+        return;
+      }
+      container.innerHTML = links.map(link => `
+        <div class="link-item">
+          <div class="link-item-info">
+            <div class="link-item-name">${sanitizeHTML(link.name)}</div>
+            <div class="link-item-url">${sanitizeHTML(link.url)}</div>
+          </div>
+          <div class="link-item-actions">
+            <button class="btn" type="button" onclick="window.open(${JSON.stringify(link.url)}, '_blank', 'noopener,noreferrer')">🔗 開く</button>
+            <button class="btn" type="button" onclick="deleteLinkItem(${JSON.stringify(link.id)})">🗑️ 削除</button>
+          </div>
+        </div>`).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderSavedLinks);
+
+</script>
 
 </body>
 </html>
