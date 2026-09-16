@@ -1927,6 +1927,20 @@
       }
 
     }
+  
+    /* Links */
+    .link-panel{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:hidden;}
+    .link-panel-title{font-weight:bold;font-size:1rem;color:#8fefff;text-shadow:0 0 8px rgba(0,234,255,.25);}
+    .link-input-row{display:flex;gap:8px;align-items:center;}
+    .link-input-row .memo-title-input{flex:1;}
+    .link-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:4px;}
+    .link-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,234,255,.14);border-radius:9px;background:rgba(255,255,255,.025);}
+    .link-item-main{flex:1;min-width:0;}
+    .link-item-title{color:#eef7ff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .link-item-url{color:#6f86a5;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .link-open-btn,.link-delete-btn{border:none;border-radius:7px;padding:7px 10px;cursor:pointer;background:rgba(0,234,255,.08);color:#d9faff;}
+    .link-delete-btn{background:rgba(255,80,100,.08);}
+
   </style>
 </head>
 
@@ -2155,37 +2169,9 @@
 
       <div class="tab-bar">
 
-        <button
-          class="tab-btn active"
-          onclick="switchTab(event, 'memoTab')"
-          id="tabMemo"
-        >
-          📝 メモ
-        </button>
+        <button class="tab-btn active" onclick="switchTab(event, 'memoTab')" id="tabMemo">📝 メモ</button>
 
-        <button
-          class="tab-btn"
-          onclick="switchTab(event, 'docTab')"
-          id="tabDoc"
-        >
-          📄 ドキュメント
-        </button>
-
-        <button
-          class="tab-btn"
-          onclick="switchTab(event, 'transTab')"
-          id="tabTrans"
-        >
-          🌐 翻訳
-        </button>
-
-        <button
-          class="tab-btn"
-          onclick="switchTab(event, 'calculatorTab')"
-          id="tabCalculator"
-        >
-          🧮 電卓
-        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'linkTab')" id="tabLink">🔗 リンク</button>
 
       </div>
 
@@ -2289,430 +2275,36 @@
 
       </div>
 
+      <div id="linkTab" class="tab-content">
+        <div class="link-panel">
+          <div class="link-panel-title">🔗 リンク</div>
+          <div class="link-input-row"><input id="linkTitleInput" class="memo-title-input" type="text" placeholder="リンク名..."></div>
+          <div class="link-input-row"><input id="linkUrlInput" class="memo-title-input" type="url" placeholder="https://example.com"><button id="addLinkBtn" class="memo-action-btn" type="button">＋ 追加</button></div>
+          <div id="linkList" class="link-list"></div>
+        </div>
+      </div>
+
+
 
       <!-- =====================
            Document
            ===================== -->
 
-      <div
-        id="docTab"
-        class="tab-content"
-      >
-
-        <div class="doc-header">
-
-          <input
-            type="text"
-            id="docTitle"
-            class="doc-title-input"
-            placeholder="タイトルを入力..."
-          >
-
-          <div class="doc-actions">
-
-            <button
-              class="btn"
-              id="docListBtn"
-              onclick="renderDocList()"
-            >
-              📂 リスト
-            </button>
-
-            <button
-              class="btn"
-              id="docSaveBtn"
-              onclick="saveCurrentDoc()"
-            >
-              💾 保存
-            </button>
-
-            <button
-              class="btn"
-              id="docDownloadBtn"
-              onclick="downloadTxt()"
-            >
-              📥 .txt
-            </button>
-
-          </div>
-
-        </div>
-
-
-        <div class="editor-voice-row">
-
-          <textarea
-            id="docEditor"
-            class="doc-editor editor-voice-target"
-            placeholder="ここにドキュメントを入力・編集..."
-          ></textarea>
-
-          <button
-            id="docVoiceBtn"
-            class="editor-voice-btn"
-            type="button"
-            title="ドキュメントに音声入力"
-            onclick="toggleFieldVoice('docEditor', this)"
-          >
-            🎙️
-          </button>
-
-        </div>
-
-
-        <div
-          id="docListContainer"
-          class="saved-list"
-        ></div>
-
-      </div>
+      
 
 
       <!-- =====================
            Translation
            ===================== -->
 
-      <div
-        id="transTab"
-        class="tab-content"
-      >
-
-        <div class="lang-box">
-
-          <input
-            type="text"
-            id="langSearch"
-            class="lang-search"
-            placeholder="言語を検索..."
-            oninput="filterLangs()"
-          >
-
-          <select
-            id="langSelect"
-            class="lang-select"
-          >
-
-            <option
-              value="日本語"
-              data-code="ja-JP"
-            >
-              日本語 (Japanese)
-            </option>
-
-            <option
-              value="英語"
-              data-code="en-US"
-            >
-              英語 (English)
-            </option>
-
-            <option
-              value="中国語"
-              data-code="zh-CN"
-            >
-              中国語 (Chinese)
-            </option>
-
-            <option
-              value="韓国語"
-              data-code="ko-KR"
-            >
-              韓国語 (Korean)
-            </option>
-
-            <option
-              value="スペイン語"
-              data-code="es-ES"
-            >
-              スペイン語 (Spanish)
-            </option>
-
-          </select>
-
-        </div>
-
-
-        <div class="editor-voice-row">
-
-          <textarea
-            id="transInput"
-            class="trans-textarea editor-voice-target"
-            placeholder="翻訳したいテキストを入力..."
-          ></textarea>
-
-          <button
-            id="transVoiceBtn"
-            class="editor-voice-btn"
-            type="button"
-            title="翻訳文に音声入力"
-            onclick="toggleFieldVoice('transInput', this)"
-          >
-            🎙️
-          </button>
-
-        </div>
-
-
-        <button
-          id="btnTrans"
-          class="btn"
-          style="
-            background:linear-gradient(
-              135deg,
-              rgba(0,234,255,0.35),
-              rgba(77,124,255,0.35)
-            );
-            border-color:rgba(0,234,255,0.55);
-            color:white;
-            padding:8px;
-            flex-shrink:0;
-          "
-          onclick="runTranslation()"
-        >
-          翻訳実行
-        </button>
-
-
-        <div
-          id="transResult"
-          class="trans-result"
-        >
-          翻訳結果がここに表示されます
-        </div>
-
-
-        <div class="doc-actions">
-
-          <button
-            class="btn"
-            id="transCopyBtn"
-            onclick="copyTrans()"
-          >
-            📋 コピー
-          </button>
-
-          <button
-            class="btn"
-            id="transSpeakBtn"
-            onclick="speakTranslation()"
-          >
-            🔊 読み上げ
-          </button>
-
-          <button
-            class="btn speech-btn stop-btn"
-            id="transStopBtn"
-            onclick="stopSpeech()"
-          >
-            ⏹️ 停止
-          </button>
-
-        </div>
-
-      </div>
+      
 
 
       <!-- =====================
            Calculator
            ===================== -->
 
-      <div
-        id="calculatorTab"
-        class="tab-content"
-      >
-
-        <div class="calculator-area">
-
-          <div class="calculator-display">
-
-            <div
-              id="calculatorExpression"
-              class="calculator-expression"
-            >
-              0
-            </div>
-
-            <div
-              id="calculatorMainDisplay"
-              class="calculator-main-display"
-            >
-              0
-            </div>
-
-          </div>
-
-
-          <div
-            id="fractionStatus"
-            class="fraction-status"
-          >
-
-            <div
-              id="fractionStatusText"
-              class="fraction-status-text"
-            >
-              通常入力
-            </div>
-
-            <div
-              id="fractionPreview"
-              class="fraction-preview"
-            ></div>
-
-          </div>
-
-
-          <div class="calculator-buttons">
-
-            <button
-              class="calc-btn danger"
-              onclick="calculatorClear()"
-            >
-              C
-            </button>
-
-            <button
-              class="calc-btn danger"
-              onclick="calculatorBackspace()"
-            >
-              ⌫
-            </button>
-
-            <button
-              class="calc-btn operator"
-              onclick="calculatorOperator('÷')"
-            >
-              ÷
-            </button>
-
-            <button
-              class="calc-btn operator"
-              onclick="calculatorOperator('×')"
-            >
-              ×
-            </button>
-
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('7')"
-            >
-              7
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('8')"
-            >
-              8
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('9')"
-            >
-              9
-            </button>
-
-            <button
-              class="calc-btn operator"
-              onclick="calculatorOperator('−')"
-            >
-              −
-            </button>
-
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('4')"
-            >
-              4
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('5')"
-            >
-              5
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('6')"
-            >
-              6
-            </button>
-
-            <button
-              class="calc-btn operator"
-              onclick="calculatorOperator('+')"
-            >
-              ＋
-            </button>
-
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('1')"
-            >
-              1
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('2')"
-            >
-              2
-            </button>
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('3')"
-            >
-              3
-            </button>
-
-            <button
-              class="calc-btn fraction"
-              onclick="calculatorFractionStep()"
-            >
-              分数
-            </button>
-
-
-            <button
-              class="calc-btn"
-              onclick="calculatorNumber('0')"
-            >
-              0
-            </button>
-
-            <button
-              class="calc-btn fraction"
-              onclick="calculatorDecimal()"
-            >
-              .
-            </button>
-
-            <button
-              class="calc-btn danger"
-              onclick="calculatorBackspace()"
-            >
-              ←
-            </button>
-
-            <button
-              class="calc-btn equal"
-              onclick="calculatorEquals()"
-            >
-              ＝
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
+      
 
     </div>
 
@@ -3676,21 +3268,9 @@
 
 
       document.getElementById(
-        'tabDoc'
+        'tabLink'
       ).textContent =
-        texts.docTab;
-
-
-      document.getElementById(
-        'tabTrans'
-      ).textContent =
-        texts.transTab;
-
-
-      document.getElementById(
-        'tabCalculator'
-      ).textContent =
-        texts.calculatorTab;
+        '🔗 リンク';
 
 
       document.getElementById(
@@ -5173,6 +4753,21 @@
         );
 
     }
+
+
+    /* =========================
+       Links
+       ========================= */
+    const linkTitleInput=document.getElementById('linkTitleInput');
+    const linkUrlInput=document.getElementById('linkUrlInput');
+    const addLinkBtn=document.getElementById('addLinkBtn');
+    const linkList=document.getElementById('linkList');
+    function getSavedLinks(){try{return JSON.parse(localStorage.getItem('searchAiProLinks')||'[]')}catch(e){return[]}}
+    function saveLinks(links){localStorage.setItem('searchAiProLinks',JSON.stringify(links))}
+    function renderLinks(){const links=getSavedLinks();linkList.innerHTML='';if(!links.length){linkList.innerHTML='<div class="memo-empty">保存されたリンクはありません。</div>';return}links.forEach((link,index)=>{const item=document.createElement('div');item.className='link-item';const main=document.createElement('div');main.className='link-item-main';const title=document.createElement('div');title.className='link-item-title';title.textContent=link.title||link.url;const url=document.createElement('div');url.className='link-item-url';url.textContent=link.url;main.append(title,url);const open=document.createElement('button');open.className='link-open-btn';open.textContent='開く';open.onclick=()=>window.open(link.url,'_blank','noopener,noreferrer');const del=document.createElement('button');del.className='link-delete-btn';del.textContent='削除';del.onclick=()=>{const current=getSavedLinks();current.splice(index,1);saveLinks(current);renderLinks()};item.append(main,open,del);linkList.appendChild(item)})}
+    addLinkBtn.addEventListener('click',()=>{let url=linkUrlInput.value.trim();const title=linkTitleInput.value.trim();if(!url)return;if(!/^https?:\/\//i.test(url))url='https://'+url;try{new URL(url)}catch(e){alert('正しいURLを入力してください。');return}const links=getSavedLinks();links.unshift({title:title||url,url});saveLinks(links);linkTitleInput.value='';linkUrlInput.value='';renderLinks()});
+    linkUrlInput.addEventListener('keydown',e=>{if(e.key==='Enter')addLinkBtn.click()});
+    renderLinks();
 
 
     /* =========================
