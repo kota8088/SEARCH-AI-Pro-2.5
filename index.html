@@ -2693,8 +2693,17 @@
 
   </div>
 
-
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <script>
+
+       const SUPABASE_URL = 'https://nvzysraxxxjjtbozvllc.supabase.co/rest/v1/';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ZwJZCUPHNqQUMg3UCsGdmw_MMsm8F9q';
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
 
     /* =========================
        Basic
