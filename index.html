@@ -1978,6 +1978,347 @@
   display:flex;
   gap:8px;
 }
+
+    /* =========================
+       SEARCH AI Pro2.0 Responsive Layout
+       ========================= */
+
+    .memo-panel-subtitle {
+      color: #8097b3;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .memo-split-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .memo-left-panel,
+    .memo-right-panel {
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .memo-left-panel {
+      overflow: hidden;
+    }
+
+    .memo-right-panel {
+      overflow: hidden;
+    }
+
+    .memo-editor {
+      min-height: 180px;
+    }
+
+    .saved-list {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .saved-item {
+      min-width: 0;
+    }
+
+    .saved-item-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* PC / large tablet */
+    @media (min-width: 1101px) {
+      .modal-content {
+        width: min(1180px, calc(100vw - 60px));
+        height: min(88vh, 900px);
+      }
+
+      .memo-split-container {
+        grid-template-columns: minmax(360px, 1fr) minmax(360px, 1fr);
+      }
+    }
+
+    /* Tablet */
+    @media (min-width: 781px) and (max-width: 1100px) {
+      .modal-content {
+        width: calc(100vw - 32px);
+        height: calc(100vh - 40px);
+        padding: 16px;
+      }
+
+      .memo-split-container {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .memo-left-panel,
+      .memo-right-panel {
+        padding: 10px;
+      }
+
+      #sidebar {
+        width: 260px;
+      }
+
+      #sidebar.collapsed {
+        margin-left: -260px;
+      }
+    }
+
+    /* Smartphone */
+    @media (max-width: 780px) {
+      html,
+      body {
+        min-width: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      body {
+        display: block;
+        overflow: hidden;
+      }
+
+      #sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(86vw, 300px);
+        margin-left: 0;
+        transform: translateX(0);
+        transition: transform 0.25s ease;
+        z-index: 500;
+      }
+
+      #sidebar.collapsed {
+        margin-left: 0;
+        transform: translateX(-100%);
+      }
+
+      .main-content,
+      #mainContent {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+      }
+
+      .header {
+        min-height: 56px;
+        padding: 8px 10px;
+      }
+
+      .header-left,
+      .header-btns {
+        min-width: 0;
+      }
+
+      .header-left h1,
+      .header-title {
+        max-width: 45vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 1rem;
+      }
+
+      .header-btns {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+
+      .header-btn,
+      .toggle-btn,
+      .menu-btn {
+        min-width: 38px;
+        min-height: 38px;
+        padding: 7px 9px;
+      }
+
+      .modal {
+        padding: 8px;
+        align-items: stretch;
+      }
+
+      .modal-content {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .tab-bar {
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding-right: 38px;
+        margin-bottom: 10px;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        padding: 9px 12px;
+        font-size: 0.85rem;
+      }
+
+      /* Mobile: input is on top, saved memos are below */
+      .memo-split-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: 100%;
+      }
+
+      .memo-left-panel,
+      .memo-right-panel {
+        flex: none;
+        width: 100%;
+        min-height: 0;
+        overflow: hidden;
+        padding: 10px;
+      }
+
+      .memo-left-panel {
+        height: min(52vh, 470px);
+      }
+
+      .memo-right-panel {
+        height: min(42vh, 360px);
+      }
+
+      .memo-editor {
+        min-height: 150px;
+      }
+
+      .memo-action-btns {
+        width: 100%;
+      }
+
+      .memo-action-btns .btn {
+        flex: 1 1 140px;
+        min-height: 40px;
+      }
+
+      .saved-item {
+        align-items: flex-start;
+      }
+
+      .saved-item-title {
+        max-width: calc(100% - 70px);
+      }
+
+      .link-input-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .link-input-row .memo-title-input,
+      .link-input-row .btn {
+        width: 100%;
+        flex: none;
+      }
+
+      .link-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .link-item-actions {
+        width: 100%;
+      }
+
+      .link-item-actions .btn {
+        flex: 1;
+      }
+
+      .input-box {
+        width: calc(100% - 12px);
+        margin: 0 6px 8px;
+      }
+
+      .prompt-input,
+      #promptInput {
+        min-width: 0;
+      }
+
+      .send-btn {
+        flex-shrink: 0;
+        padding: 0 13px;
+      }
+
+      .message {
+        max-width: 94%;
+      }
+    }
+
+    /* Small smartphone */
+    @media (max-width: 480px) {
+      .header {
+        padding: 6px 7px;
+      }
+
+      .header-left h1,
+      .header-title {
+        max-width: 38vw;
+        font-size: 0.9rem;
+      }
+
+      .header-btn,
+      .toggle-btn,
+      .menu-btn {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 6px 7px;
+        font-size: 0.82rem;
+      }
+
+      .modal-content {
+        padding: 9px;
+      }
+
+      .memo-left-panel {
+        height: 55vh;
+      }
+
+      .memo-right-panel {
+        height: 38vh;
+      }
+
+      .memo-panel-title {
+        font-size: 0.88rem;
+      }
+
+      .memo-title-input,
+      .memo-editor {
+        font-size: 0.88rem;
+      }
+
+      .memo-editor {
+        min-height: 120px;
+      }
+
+      .editor-voice-btn {
+        min-width: 44px;
+        width: 44px;
+      }
+
+      .close-btn {
+        top: 7px;
+        right: 8px;
+      }
+    }
+
 </style>
 </head>
 
@@ -2242,8 +2583,9 @@
               class="memo-panel-title"
               id="memoEditTitle"
             >
-              ✍️ メモ編集・作成
+              ✍️ メモ入力・編集
             </div>
+            <div class="memo-panel-subtitle">ここで入力・編集して、保存ボタンで右側の一覧に保存します。</div>
 
             <input
               type="text"
@@ -2310,8 +2652,9 @@
               class="memo-panel-title"
               id="memoListTitle"
             >
-              📚 保存されたメモ一覧
+              📚 保存したメモ
             </div>
+            <div class="memo-panel-subtitle">保存済みのメモはここから開いたり削除したりできます。</div>
 
             <div
               id="memoSavedList"
