@@ -751,9 +751,7 @@ textarea:focus {
 
 <body>
 
-<!-- =====================================================
-     認証画面
-     ===================================================== -->
+<!-- 認証画面 -->
 <div id="authScreen">
   <div class="auth-box">
     <div class="auth-logo">🔎 SEARCH AI Pro2.0</div>
@@ -805,9 +803,7 @@ textarea:focus {
 </div>
 
 
-<!-- =====================================================
-     アプリ本体
-     ===================================================== -->
+<!-- アプリ本体 -->
 <div id="appScreen">
 
   <div id="sidebar" class="collapsed">
@@ -857,9 +853,7 @@ textarea:focus {
 </div>
 
 
-<!-- =====================================================
-     機能モーダル
-     ===================================================== -->
+<!-- 機能モーダル -->
 <div class="modal" id="featureModal">
   <div class="modal-content">
     <button class="close-btn" onclick="closeFeatureModal()">&times;</button>
@@ -872,9 +866,8 @@ textarea:focus {
     <!-- メモタブ -->
     <div class="tab-content active" id="memoTab">
       <div class="memo-split">
-
-        <!-- 左：入力・編集 -->
         <div class="memo-panel">
+              <div class="memo-panel">
           <div class="memo-panel-title">✍️ メモ入力・編集</div>
 
           <input
@@ -897,7 +890,6 @@ textarea:focus {
           </div>
         </div>
 
-        <!-- 右：保存済み一覧 -->
         <div class="memo-panel">
           <div class="memo-panel-title">📚 保存したメモ</div>
           <div id="memoSavedList" class="saved-list"></div>
@@ -910,14 +902,13 @@ textarea:focus {
     <div class="tab-content" id="linkTab">
       <div class="link-panel">
 
-        <!-- 管理者専用フォーム（管理者以外は非表示） -->
+        <!-- 管理者専用フォーム -->
         <div class="link-form admin-only" id="linkAdminForm">
           <input type="text" id="linkNameInput" placeholder="リンク名（例：Google）">
           <input type="url" id="linkUrlInput" placeholder="URL（https://...）">
           <button class="btn primary" onclick="addLinkItem()">＋ 追加</button>
         </div>
 
-        <!-- リンク一覧 -->
         <div id="linkList" class="link-list"></div>
 
       </div>
@@ -940,10 +931,8 @@ const ADMIN_USER_IDS = (ENV.ADMIN_USER_IDS || '')
   .map(s => s.trim().toLowerCase())
   .filter(Boolean);
 
-// メールの固定ドメイン
 const EMAIL_DOMAIN = '@search.com';
 
-// Supabase クライアント
 let supabaseClient = null;
 try {
   if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
@@ -953,7 +942,6 @@ try {
   console.error('Supabase init error:', e);
 }
 
-// 状態
 const state = {
   user: null,
   isAdmin: false,
@@ -1179,26 +1167,27 @@ function loginAsGuest() {
   renderLinkList();
 }
 
-/* ゲスト履歴の復元 */
 function restoreGuestHistory() {
-  const sessions = getSavedSessions();
-
-  if (sessions.length > 0) {
-    sessions.sort((a, b) => {
-      const pinA = a.pinned ? 1 : 0;
-      const pinB = b.pinned ? 1 : 0;
-      if (pinA !== pinB) return pinB - pinA;
-      return 0;
-    });
-
-    const latest = sessions[0];
-    state.currentSessionId = latest.id;
-    state.chatHistory = JSON.parse(JSON.stringify(latest.history || []));
-    renderChatLogUI();
-    renderSidebarHistory();
-  } else {
-    createNewChat();
+  let sessions = [];
+  try {
+    sessions = JSON.parse(localStorage.getItem('chat_sessions_guest') || '[]');
+  } catch (e) {
+    sessions = [];
   }
+
+  if (!Array.isArray(sessions) || sessions.length === 0) {
+    createNewChat();
+    return;
+  }
+
+  sessions.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+  const latest = sessions[0];
+  state.currentSessionId = latest.id;
+  state.chatHistory = JSON.parse(JSON.stringify(latest.history || []));
+
+  renderChatLogUI();
+  renderSidebarHistory();
 }
 
 /* ========================================================
@@ -1286,7 +1275,32 @@ function updateSidebarToggleLabel() {
    ======================================================== */
 
 function getLocalKey() {
-  return state.isGuest ? 'chat_sessions_guest' : 'chat_sessions_' + state.user.id;
+  if (state.isGuest || !state.user) {
+    return 'chat_sessions_guest';
+  }
+  return 'chat_sessions_' + state.user.id;
+}
+
+function getSavedSessions() {
+  const key = getLocalKey();
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.warn('履歴の読込に失敗:', e);
+    return [];
+  }
+}
+
+function saveSessions(sessions) {
+  const key = getLocalKey();
+  try {
+    localStorage.setItem(key, JSON.stringify(sessions));
+  } catch (e) {
+    console.warn('履歴の保存に失敗:', e);
+  }
 }
 
 async function loadChatHistoryFromCloud() {
@@ -1317,18 +1331,8 @@ async function loadChatHistoryFromCloud() {
   renderSidebarHistory();
 }
 
-function getSavedSessions() {
-  try {
-    return JSON.parse(localStorage.getItem(getLocalKey()) || '[]');
-  } catch (e) { return []; }
-}
-
-function saveSessions(sessions) {
-  localStorage.setItem(getLocalKey(), JSON.stringify(sessions));
-}
-
 async function syncSessionToCloud(session) {
-  if (state.isGuest || !supabaseClient) return;
+  if (state.isGuest || !supabaseClient || !state.user) return;
   try {
     await supabaseClient.from('chats').upsert({
       user_id: state.user.id,
@@ -1345,7 +1349,7 @@ async function syncSessionToCloud(session) {
 }
 
 async function deleteSessionFromCloud(sessionId) {
-  if (state.isGuest || !supabaseClient) return;
+  if (state.isGuest || !supabaseClient || !state.user) return;
   try {
     await supabaseClient
       .from('chats')
@@ -1566,7 +1570,7 @@ function autoSaveCurrentSession(sessionId) {
 
   saveSessions(sessions);
 
-  if (!state.isGuest) {
+  if (!state.isGuest && state.user && supabaseClient) {
     const saved = sessions.find(s => s.id === sessionId);
     if (saved) syncSessionToCloud(saved);
   }
@@ -1623,7 +1627,7 @@ async function saveMemoItem() {
   saveMemoList(list);
   renderMemoList();
 
-  if (!state.isGuest && supabaseClient) {
+  if (!state.isGuest && supabaseClient && state.user) {
     try {
       await supabaseClient.from('memos').upsert({
         user_id: state.user.id,
