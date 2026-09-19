@@ -223,8 +223,7 @@ body::before {
   content: ""; flex: 1; height: 1px;
   background: rgba(0,234,255,0.12);
 }
-
-/* =====================================================
+  /* =====================================================
    アプリ本体
    ===================================================== */
 #appScreen { display: none; width: 100%; height: 100%; }
@@ -508,8 +507,9 @@ textarea:focus {
   font-family: inherit;
 }
 .send-btn:hover { transform: translateY(-1px); }
-
-/* モーダル */
+  /* =====================================================
+   モーダル
+   ===================================================== */
 .modal {
   display: none; position: fixed; inset: 0;
   background: rgba(1,4,15,0.76);
@@ -681,8 +681,9 @@ textarea:focus {
 }
 .link-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
+/* 管理者専用フォーム（デフォルト非表示 → JSで show を付ける） */
 .admin-only { display: none; }
-.admin-only.show { display: flex; }
+.admin-only.show { display: flex !important; }
 
 /* レスポンシブ */
 @media (max-width: 780px) {
@@ -867,8 +868,7 @@ textarea:focus {
     <div class="tab-content active" id="memoTab">
       <div class="memo-split">
         <div class="memo-panel">
-          <div class="memo-panel-title">
-                      <div class="memo-panel-title">✍️ メモ入力・編集</div>
+          <div class="memo-panel-title">✍️ メモ入力・編集</div>
 
           <input
             type="text"
@@ -894,7 +894,6 @@ textarea:focus {
           <div class="memo-panel-title">📚 保存したメモ</div>
           <div id="memoSavedList" class="saved-list"></div>
         </div>
-
       </div>
     </div>
 
@@ -915,8 +914,6 @@ textarea:focus {
 
   </div>
 </div>
-
-
 <script>
 /* ========================================================
    設定・初期化
@@ -1253,7 +1250,15 @@ function updateUserBadge() {
 
 function updateAdminUI() {
   const form = document.getElementById('linkAdminForm');
-  form.classList.toggle('show', state.isAdmin);
+  if (!form) return;
+
+  if (state.isAdmin) {
+    form.classList.add('show');
+    form.style.display = 'flex';
+  } else {
+    form.classList.remove('show');
+    form.style.display = 'none';
+  }
 }
 
 function updateSignoutLabel() {
@@ -1720,6 +1725,8 @@ function downloadMemoTxt() {
 
 async function renderLinkList() {
   const container = document.getElementById('linkList');
+  if (!container) return;
+
   container.innerHTML = '<div style="color:#8097b3;font-size:0.85rem;text-align:center;padding:20px 0;">読み込み中...</div>';
 
   let links = [];
@@ -1885,6 +1892,10 @@ async function deleteLinkItem(id) {
 
 function openFeatureModal() {
   document.getElementById('featureModal').classList.add('show');
+
+  // モーダルを開くたびに管理者UIを更新
+  updateAdminUI();
+
   renderMemoList();
   renderLinkList();
 }
@@ -1901,6 +1912,9 @@ function switchTab(e, tabId) {
     e.currentTarget.classList.add('active');
   }
   document.getElementById(tabId).classList.add('active');
+
+  // タブ切替時にも管理者UIを更新
+  updateAdminUI();
 
   if (tabId === 'memoTab') renderMemoList();
   if (tabId === 'linkTab') renderLinkList();
