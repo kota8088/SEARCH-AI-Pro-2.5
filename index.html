@@ -810,7 +810,6 @@ textarea:focus {
      ===================================================== -->
 <div id="appScreen">
 
-  <!-- サイドバー -->
   <div id="sidebar" class="collapsed">
     <div class="sidebar-header">
       <button class="toggle-sidebar-btn" onclick="toggleSidebar()" id="sidebarToggleBtn">
@@ -829,7 +828,6 @@ textarea:focus {
   </div>
 
 
-  <!-- メイン -->
   <div class="main-wrapper">
     <header>
       <div class="header-left">
@@ -866,11 +864,9 @@ textarea:focus {
   <div class="modal-content">
     <button class="close-btn" onclick="closeFeatureModal()">&times;</button>
 
-    <!-- タブバー -->
     <div class="tab-bar">
       <button class="tab-btn active" onclick="switchTab(event, 'memoTab')">📝 メモ</button>
-      <button class="tab-btn" onclick="switchTab(event, 'linkTab')">
-              <button class="tab-btn" onclick="switchTab(event, 'linkTab')">🔗 リンク</button>
+      <button class="tab-btn" onclick="switchTab(event, 'linkTab')">🔗 リンク</button>
     </div>
 
     <!-- メモタブ -->
@@ -1146,7 +1142,18 @@ async function handleAuthSuccess(user) {
   updateSignoutLabel();
 
   await loadChatHistoryFromCloud();
-  createNewChat();
+
+  const sessions = getSavedSessions();
+  if (sessions.length > 0) {
+    const latest = sessions[0];
+    state.currentSessionId = latest.id;
+    state.chatHistory = JSON.parse(JSON.stringify(latest.history || []));
+    renderChatLogUI();
+    renderSidebarHistory();
+  } else {
+    createNewChat();
+  }
+
   await renderLinkList();
 
   setAuthBusy(false);
@@ -1168,9 +1175,30 @@ function loginAsGuest() {
   updateAdminUI();
   updateSignoutLabel();
 
-  renderSidebarHistory();
-  createNewChat();
+  restoreGuestHistory();
   renderLinkList();
+}
+
+/* ゲスト履歴の復元 */
+function restoreGuestHistory() {
+  const sessions = getSavedSessions();
+
+  if (sessions.length > 0) {
+    sessions.sort((a, b) => {
+      const pinA = a.pinned ? 1 : 0;
+      const pinB = b.pinned ? 1 : 0;
+      if (pinA !== pinB) return pinB - pinA;
+      return 0;
+    });
+
+    const latest = sessions[0];
+    state.currentSessionId = latest.id;
+    state.chatHistory = JSON.parse(JSON.stringify(latest.history || []));
+    renderChatLogUI();
+    renderSidebarHistory();
+  } else {
+    createNewChat();
+  }
 }
 
 /* ========================================================
@@ -1292,7 +1320,7 @@ async function loadChatHistoryFromCloud() {
 function getSavedSessions() {
   try {
     return JSON.parse(localStorage.getItem(getLocalKey()) || '[]');
-  } catch { return []; }
+  } catch (e) { return []; }
 }
 
 function saveSessions(sessions) {
@@ -1537,8 +1565,12 @@ function autoSaveCurrentSession(sessionId) {
   }
 
   saveSessions(sessions);
-  const saved = sessions.find(s => s.id === sessionId);
-  if (saved) syncSessionToCloud(saved);
+
+  if (!state.isGuest) {
+    const saved = sessions.find(s => s.id === sessionId);
+    if (saved) syncSessionToCloud(saved);
+  }
+
   renderSidebarHistory();
 }
 
@@ -1553,7 +1585,7 @@ function getMemoKey() {
 function getMemoList() {
   try {
     return JSON.parse(localStorage.getItem(getMemoKey()) || '[]');
-  } catch { return []; }
+  } catch (e) { return []; }
 }
 
 function saveMemoList(list) {
@@ -1885,7 +1917,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   switchAuthTab('login');
 
-  // セッション復元
   if (supabaseClient) {
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data?.session?.user) {
@@ -1894,7 +1925,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // モーダル外クリックで閉じる
   document.getElementById('featureModal').addEventListener('click', (e) => {
     if (e.target.id === 'featureModal') closeFeatureModal();
   });
