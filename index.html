@@ -867,8 +867,8 @@ textarea:focus {
     <div class="tab-content active" id="memoTab">
       <div class="memo-split">
         <div class="memo-panel">
-              <div class="memo-panel">
-          <div class="memo-panel-title">✍️ メモ入力・編集</div>
+          <div class="memo-panel-title">
+                      <div class="memo-panel-title">✍️ メモ入力・編集</div>
 
           <input
             type="text"
@@ -902,7 +902,6 @@ textarea:focus {
     <div class="tab-content" id="linkTab">
       <div class="link-panel">
 
-        <!-- 管理者専用フォーム -->
         <div class="link-form admin-only" id="linkAdminForm">
           <input type="text" id="linkNameInput" placeholder="リンク名（例：Google）">
           <input type="url" id="linkUrlInput" placeholder="URL（https://...）">
@@ -1144,6 +1143,9 @@ async function handleAuthSuccess(user) {
 
   await renderLinkList();
 
+  document.getElementById('sidebar').classList.remove('collapsed');
+  updateSidebarToggleLabel();
+
   setAuthBusy(false);
 }
 
@@ -1165,6 +1167,9 @@ function loginAsGuest() {
 
   restoreGuestHistory();
   renderLinkList();
+
+  document.getElementById('sidebar').classList.remove('collapsed');
+  updateSidebarToggleLabel();
 }
 
 function restoreGuestHistory() {
@@ -1424,6 +1429,9 @@ function createNewChat() {
     role: 'ai',
     text: 'こんにちは！質問を入力すると会話が自動保存されます。'
   }];
+
+  autoSaveCurrentSession(state.currentSessionId);
+
   renderChatLogUI();
   renderSidebarHistory();
 }
@@ -1447,7 +1455,12 @@ function deleteSession(id) {
   deleteSessionFromCloud(id);
 
   if (state.currentSessionId === id) {
-    createNewChat();
+    const remaining = getSavedSessions();
+    if (remaining.length > 0) {
+      loadSession(remaining[0].id);
+    } else {
+      createNewChat();
+    }
   } else {
     renderSidebarHistory();
   }
@@ -1626,19 +1639,6 @@ async function saveMemoItem() {
 
   saveMemoList(list);
   renderMemoList();
-
-  if (!state.isGuest && supabaseClient && state.user) {
-    try {
-      await supabaseClient.from('memos').upsert({
-        user_id: state.user.id,
-        title,
-        body,
-        updated_at: new Date().toISOString()
-      });
-    } catch (e) {
-      console.warn('Memo cloud sync failed:', e);
-    }
-  }
 
   alert('メモを保存しました');
 }
