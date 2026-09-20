@@ -858,33 +858,18 @@ textarea:focus {
 
     <div class="auth-form">
       <div class="id-input-wrap">
-        <input
-          type="text"
-          id="authUserId"
-          placeholder="ユーザーID（半角英数字）"
-          autocomplete="username"
-          maxlength="30"
-        >
+        <input type="text" id="authUserId" placeholder="ユーザーID（半角英数字）" autocomplete="username" maxlength="30">
         <span class="id-suffix">@search.com</span>
       </div>
 
-      <input
-        type="password"
-        id="authPassword"
-        class="auth-input"
-        placeholder="パスワード（6文字以上）"
-        autocomplete="current-password"
-        minlength="6"
-      >
+      <input type="password" id="authPassword" class="auth-input" placeholder="パスワード（6文字以上）" autocomplete="current-password" minlength="6">
 
       <label class="auth-remember">
         <input type="checkbox" id="authRemember" checked>
         <span id="labelRemember">サインイン状態を維持する</span>
       </label>
 
-      <button class="auth-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">
-        ログイン
-      </button>
+      <button class="auth-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">ログイン</button>
 
       <div class="auth-error" id="authError"></div>
 
@@ -928,19 +913,13 @@ textarea:focus {
   <div class="main-wrapper">
     <header>
       <div class="header-left">
-        <button
-          id="historyHeaderBtn"
-          class="toggle-sidebar-btn"
-          onclick="toggleSidebar()"
-          aria-label="履歴を開く"
-          title="履歴を開く"
-        >⇒ <span id="labelHistoryHeader">履歴</span></button>
-
+        <button id="historyHeaderBtn" class="toggle-sidebar-btn" onclick="toggleSidebar()" aria-label="履歴を開く" title="履歴を開く">
+          ⇒ <span id="labelHistoryHeader">履歴</span>
+        </button>
         <h1 id="appTitle">SEARCH-AI Pro2.5</h1>
       </div>
 
       <div class="header-btns">
-
         <div class="lang-switch">
           <button data-lang="ja" onclick="setLanguage('ja')">JA</button>
           <button data-lang="en" onclick="setLanguage('en')">EN</button>
@@ -959,10 +938,7 @@ textarea:focus {
 
     <footer>
       <div class="input-box">
-        <textarea
-          id="promptInput"
-          placeholder="メッセージを入力... (Enter: 送信 / Shift+Enter: 改行)"
-        ></textarea>
+        <textarea id="promptInput" placeholder="メッセージを入力... (Enter: 送信 / Shift+Enter: 改行)"></textarea>
         <button class="send-btn" id="sendBtn">送信</button>
       </div>
     </footer>
@@ -988,18 +964,9 @@ textarea:focus {
         <div class="memo-panel">
           <div class="memo-panel-title" id="memoEditTitle">✍️ メモ入力・編集</div>
 
-          <input
-            type="text"
-            id="memoTitleInput"
-            class="memo-title-input"
-            placeholder="タイトルを入力..."
-          >
+          <input type="text" id="memoTitleInput" class="memo-title-input" placeholder="タイトルを入力...">
 
-          <textarea
-            id="memoEditor"
-            class="memo-editor"
-            placeholder="ここにメモを入力..."
-          ></textarea>
+          <textarea id="memoEditor" class="memo-editor" placeholder="ここにメモを入力..."></textarea>
 
           <div class="memo-actions">
             <button class="btn" onclick="saveMemoItem()" id="memoSaveBtn">💾 保存 / 上書き</button>
@@ -1018,15 +985,12 @@ textarea:focus {
     <!-- リンクタブ -->
     <div class="tab-content" id="linkTab">
       <div class="link-panel">
-
         <div class="link-form admin-only" id="linkAdminForm">
           <input type="text" id="linkNameInput" placeholder="リンク名（例：Google）">
           <input type="url" id="linkUrlInput" placeholder="URL（https://...）">
           <button class="btn primary" onclick="addLinkItem()" id="linkAddBtn">＋ 追加</button>
         </div>
-
         <div id="linkList" class="link-list"></div>
-
       </div>
     </div>
 
@@ -1267,7 +1231,7 @@ function t(key) {
 }
 
 /* ========================================================
-   言語切替（強制リロード版）
+   言語切替（強制リロード）
    ======================================================== */
 
 function setLanguage(lang) {
@@ -1286,43 +1250,49 @@ function applyLanguage() {
   });
 
   const el = id => document.getElementById(id);
-  el('tabLogin').textContent = t('login');
-  el('tabSignup').textContent = t('signup');
+  const setText = (id, key) => {
+    const node = el(id);
+    if (node) node.textContent = t(key);
+  };
+
+  setText('tabLogin', 'login');
+  setText('tabSignup', 'signup');
   el('authUserId').placeholder = t('userIdPlaceholder');
   el('authPassword').placeholder = t('passwordPlaceholder');
-  el('labelRemember').textContent = t('remember');
-  el('authDividerText').textContent = t('or');
-  el('guestBtn').textContent = t('guestBtn');
-  el('authSubmitBtn').textContent = state.authMode === 'login' ? t('login') : t('signup');
+  setText('labelRemember', 'remember');
+  setText('authDividerText', 'or');
+  setText('guestBtn', 'guestBtn');
+  setText('authSubmitBtn', state.authMode === 'login' ? 'login' : 'signup');
 
   if (state.authMode === 'login') {
-    el('authSub').textContent = t('authSubLogin');
-    el('authHint').textContent = t('hintLogin');
+    setText('authSub', 'authSubLogin');
+    setText('authHint', 'hintLogin');
   } else {
-    el('authSub').textContent = t('authSubSignup');
-    el('authHint').textContent = t('hintSignup');
+    setText('authSub', 'authSubSignup');
+    setText('authHint', 'hintSignup');
   }
 
-  el('labelHistorySide').textContent = t('history');
-  el('labelHistoryHeader').textContent = t('history');
-  el('labelChatHistory').textContent = t('chatHistory');
-  el('newChatBtn').textContent = t('newChat');
-  el('featureBtn').textContent = t('feature');
-  el('signoutLabel').textContent = state.isGuest ? t('loginScreen') : t('signout');
+  // ★ 重要: サイドバーとヘッダーの全テキスト
+  setText('labelHistorySide', 'history');
+  setText('labelHistoryHeader', 'history');
+  setText('labelChatHistory', 'chatHistory');
+  setText('newChatBtn', 'newChat');       // ← 新しいチャット
+  setText('featureBtn', 'feature');
+  setText('signoutLabel', state.isGuest ? 'loginScreen' : 'signout');
   el('promptInput').placeholder = t('promptPlaceholder');
-  el('sendBtn').textContent = t('send');
-  el('tabMemoBtn').textContent = t('memoBtn');
-  el('tabLinkBtn').textContent = t('linkBtn');
-  el('memoEditTitle').textContent = t('memoEditTitle');
+  setText('sendBtn', 'send');
+  setText('tabMemoBtn', 'memoBtn');
+  setText('tabLinkBtn', 'linkBtn');
+  setText('memoEditTitle', 'memoEditTitle');
   el('memoTitleInput').placeholder = t('memoTitlePlaceholder');
   el('memoEditor').placeholder = t('memoEditorPlaceholder');
-  el('memoSaveBtn').textContent = t('memoSave');
-  el('memoDlBtn').textContent = t('memoDl');
-  el('memoClearBtn').textContent = t('memoClear');
-  el('memoListTitle').textContent = t('memoListTitle');
+  setText('memoSaveBtn', 'memoSave');
+  setText('memoDlBtn', 'memoDl');
+  setText('memoClearBtn', 'memoClear');
+  setText('memoListTitle', 'memoListTitle');
   el('linkNameInput').placeholder = t('linkNamePlaceholder');
   el('linkUrlInput').placeholder = t('linkUrlPlaceholder');
-  el('linkAddBtn').textContent = t('linkAdd');
+  setText('linkAddBtn', 'linkAdd');
 
   updateUserBadge();
   renderSidebarHistory();
@@ -1493,7 +1463,8 @@ async function handleAuthSuccess(user) {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('visible');
 
-  updateUserBadge();
+  // ★ 言語適用（UI全体を翻訳）
+  applyLanguage();
   updateAdminUI();
   updateSignoutLabel();
 
@@ -1530,7 +1501,8 @@ function loginAsGuest() {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('visible');
 
-  updateUserBadge();
+  // ★ 言語適用
+  applyLanguage();
   updateAdminUI();
   updateSignoutLabel();
 
@@ -1596,6 +1568,7 @@ async function handleSignOut() {
   document.getElementById('linkList').innerHTML = '';
   showAuthError('');
   switchAuthTab('login');
+  applyLanguage();
 }
 
 /* ========================================================
@@ -1604,6 +1577,7 @@ async function handleSignOut() {
 
 function updateUserBadge() {
   const badge = document.getElementById('userBadge');
+  if (!badge) return;
   badge.classList.remove('admin', 'guest');
 
   if (state.isGuest) {
@@ -1613,7 +1587,7 @@ function updateUserBadge() {
     badge.textContent = `👑 ${state.user.username}@search.com${t('adminBadge')}`;
     badge.classList.add('admin');
   } else {
-    badge.textContent = `👤 ${state.user.username}@search.com`;
+     badge.textContent = `👤 ${state.user.username}@search.com`;
   }
 }
 
@@ -1735,6 +1709,8 @@ async function deleteSessionFromCloud(sessionId) {
 
 function renderSidebarHistory() {
   const container = document.getElementById('historyList');
+  if (!container) return;
+
   const sessions = getSavedSessions();
   sessions.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
   container.innerHTML = '';
@@ -1970,6 +1946,7 @@ async function saveMemoItem() {
 
 function renderMemoList() {
   const container = document.getElementById('memoSavedList');
+  if (!container) return;
   const list = getMemoList();
   container.innerHTML = '';
 
@@ -2198,6 +2175,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   switchAuthTab('login');
+
+  // ★ 起動時に言語適用（翻訳されない問題を解決）
   applyLanguage();
 
   const rememberEl = document.getElementById('authRemember');
