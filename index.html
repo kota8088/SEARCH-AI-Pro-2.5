@@ -69,38 +69,6 @@ body::before {
     0 20px 60px rgba(0,0,0,0.5);
   backdrop-filter: blur(18px);
   margin: auto;
-  position: relative;
-}
-
-/* ★ 認証画面の言語切替ボタン（右上） */
-.auth-lang-switch {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: flex;
-  gap: 4px;
-}
-.auth-lang-switch button {
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(255,255,255,0.045);
-  border: 1px solid rgba(140,180,255,0.20);
-  color: #a5c0dd;
-  cursor: pointer;
-  font-size: 0.72rem;
-  font-weight: 700;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.auth-lang-switch button:hover {
-  border-color: rgba(0,234,255,0.55);
-  color: #ffffff;
-}
-.auth-lang-switch button.active {
-  background: linear-gradient(135deg, rgba(0,234,255,0.25), rgba(155,92,255,0.25));
-  border-color: rgba(0,234,255,0.65);
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(0,234,255,0.25);
 }
 
 .auth-logo {
@@ -116,6 +84,36 @@ body::before {
   text-align: center;
   color: #8ba5c5; font-size: 0.85rem;
   margin-bottom: 22px;
+}
+
+/* 認証画面の言語切替 */
+.auth-lang-switch {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.auth-lang-switch button {
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(140,180,255,0.20);
+  color: #a5c0dd;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.auth-lang-switch button:hover {
+  border-color: rgba(0,234,255,0.55);
+  color: #ffffff;
+}
+.auth-lang-switch button.active {
+  background: linear-gradient(135deg, rgba(0,234,255,0.25), rgba(155,92,255,0.25));
+  border-color: rgba(0,234,255,0.65);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(0,234,255,0.25);
 }
 
 .auth-tabs {
@@ -444,6 +442,35 @@ header h1 {
   flex-wrap: wrap;
 }
 
+/* ★ アプリヘッダーの言語切替 */
+.lang-switch {
+  display: flex;
+  gap: 3px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  padding: 3px;
+  border: 1px solid rgba(0,234,255,0.15);
+}
+.lang-switch button {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #8ba5c5;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.lang-switch button:hover { color: #ffffff; }
+.lang-switch button.active {
+  background: linear-gradient(135deg, rgba(0,234,255,0.25), rgba(155,92,255,0.25));
+  border-color: rgba(0,234,255,0.55);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(0,234,255,0.20);
+}
+
 .btn {
   background: rgba(255,255,255,0.045);
   color: #d6e7ff;
@@ -481,37 +508,6 @@ header h1 {
   background: rgba(255,70,110,0.16);
   border-color: rgba(255,90,125,0.65);
   color: #ffffff;
-}
-
-/* ★ ヘッダーの言語切替ボタン */
-.lang-switch {
-  display: flex;
-  gap: 3px;
-  background: rgba(255,255,255,0.03);
-  border-radius: 8px;
-  padding: 3px;
-  border: 1px solid rgba(0,234,255,0.15);
-}
-.lang-switch button {
-  padding: 5px 9px;
-  border-radius: 6px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: #8ba5c5;
-  cursor: pointer;
-  font-size: 0.76rem;
-  font-weight: 700;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.lang-switch button:hover {
-  color: #ffffff;
-}
-.lang-switch button.active {
-  background: linear-gradient(135deg, rgba(0,234,255,0.25), rgba(155,92,255,0.25));
-  border-color: rgba(0,234,255,0.55);
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(0,234,255,0.20);
 }
 
 main {
@@ -770,6 +766,10 @@ textarea:focus {
 .admin-only { display: none; }
 .admin-only.show { display: flex !important; }
 
+@media (max-width: 900px) {
+  .lang-switch button { padding: 4px 7px; font-size: 0.7rem; }
+}
+
 @media (max-width: 780px) {
   #sidebar {
     position: fixed;
@@ -785,8 +785,10 @@ textarea:focus {
     transform: translateX(-100%);
   }
 
-  header { padding: 8px 10px; }
+  header { padding: 8px 10px; flex-wrap: wrap; }
   header h1 { max-width: 40vw; font-size: 1rem; }
+
+  .header-btns { flex-wrap: wrap; }
 
   .modal { padding: 8px; }
   .modal-content {
@@ -822,8 +824,6 @@ textarea:focus {
 
   .message { max-width: 94%; }
   .user-badge { font-size: 0.72rem; padding: 6px 9px; }
-
-  .lang-switch button { padding: 4px 7px; font-size: 0.7rem; }
 }
 
 @media (max-width: 480px) {
@@ -832,6 +832,7 @@ textarea:focus {
   .btn { padding: 6px 9px; font-size: 0.78rem; }
   .auth-box { padding: 22px 16px; }
   .auth-logo { font-size: 1.35rem; }
+  .lang-switch button { padding: 3px 6px; font-size: 0.66rem; }
 }
 </style>
 </head>
@@ -842,17 +843,16 @@ textarea:focus {
      ===================================================== -->
 <div id="authScreen">
   <div class="auth-box">
-
-    <!-- ★ 認証画面の言語切替ボタン -->
-    <div class="auth-lang-switch">
-      <button data-lang="ja" onclick="setLanguage('ja')">JA</button>
-      <button data-lang="en" onclick="setLanguage('en')">EN</button>
-      <button data-lang="zh" onclick="setLanguage('zh')">中</button>
-      <button data-lang="ko" onclick="setLanguage('ko')">한</button>
-    </div>
-
     <div class="auth-logo" id="authLogo">🔎 SEARCH-AI Pro2.5</div>
     <div class="auth-sub" id="authSub">ログインまたはアカウント作成</div>
+
+    <!-- ★ 認証画面の言語切替 -->
+    <div class="auth-lang-switch">
+      <button data-lang="ja" onclick="setLanguage('ja')">日本語</button>
+      <button data-lang="en" onclick="setLanguage('en')">English</button>
+      <button data-lang="zh" onclick="setLanguage('zh')">中文</button>
+      <button data-lang="ko" onclick="setLanguage('ko')">한국어</button>
+    </div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">ログイン</button>
@@ -913,7 +913,7 @@ textarea:focus {
   <div id="sidebar" class="collapsed">
     <div class="sidebar-header">
       <button class="toggle-sidebar-btn" onclick="toggleSidebar()" id="sidebarToggleBtn">
-        ⇒ <span id="labelHistory">履歴</span>
+        ⇒ <span id="labelHistorySide">履歴</span>
       </button>
       <h3 id="labelChatHistory">💬 会話履歴</h3>
     </div>
@@ -944,7 +944,7 @@ textarea:focus {
 
       <div class="header-btns">
 
-        <!-- ★ ヘッダーの言語切替ボタン -->
+        <!-- ★ アプリヘッダーの言語切替 -->
         <div class="lang-switch">
           <button data-lang="ja" onclick="setLanguage('ja')">JA</button>
           <button data-lang="en" onclick="setLanguage('en')">EN</button>
@@ -1144,225 +1144,145 @@ const TRANSLATIONS = {
     invalidUrl: '正しいURLを入力してください',
     adminOnly: '管理者のみ追加できます',
     supabaseDisconnected: 'Supabase未接続',
-    addFailed: '追加に失敗しました',
+    addFailed: '追加に失敗しました: ',
     updateFailed: '更新に失敗: ',
-    deleteFailed: '削除に失敗: '
+    deleteFailed: '削除に失敗: ',
+    openLink: '🔗 開く',
+    edit: '✏️',
+    del: '🗑️'
   },
 
   en: {
-    login: 'Login',
-    signup: 'Sign Up',
-    authSubLogin: 'Login',
-    authSubSignup: 'Create Account',
-    userIdPlaceholder: 'User ID (alphanumeric)',
-    passwordPlaceholder: 'Password (6+ chars)',
-    remember: 'Keep me signed in',
-    or: 'or',
+    login: 'Login', signup: 'Sign Up',
+    authSubLogin: 'Login', authSubSignup: 'Create Account',
+    userIdPlaceholder: 'User ID', passwordPlaceholder: 'Password (6+)',
+    remember: 'Keep me signed in', or: 'or',
     guestBtn: '🚀 Continue as guest',
-    hintLogin: '💡 Enter your user ID and password',
-    hintSignup: '💡 Set user ID (3-30 chars) and password (6+ chars)',
-    history: 'History',
-    chatHistory: '💬 Chat History',
-    newChat: '＋ New Chat',
-    feature: '⚡ Features',
-    signout: 'Sign Out',
-    loginScreen: 'Back to Login',
+    hintLogin: '💡 Enter user ID and password',
+    hintSignup: '💡 Set user ID (3-30 chars) and password (6+)',
+    history: 'History', chatHistory: '💬 Chat History',
+    newChat: '＋ New Chat', feature: '⚡ Features',
+    signout: 'Sign Out', loginScreen: 'Back to Login',
     promptPlaceholder: 'Type a message... (Enter: send / Shift+Enter: newline)',
-    send: 'Send',
-    memoBtn: '📝 Memo',
-    linkBtn: '🔗 Links',
+    send: 'Send', memoBtn: '📝 Memo', linkBtn: '🔗 Links',
     memoEditTitle: '✍️ Edit / Create Memo',
     memoTitlePlaceholder: 'Enter title...',
     memoEditorPlaceholder: 'Write your memo here...',
-    memoSave: '💾 Save / Overwrite',
-    memoDl: '📥 TXT',
-    memoClear: '🗑️ Clear',
-    memoListTitle: '📚 Saved Memos',
-    noMemo: 'No saved memos',
-    linkNamePlaceholder: 'Link name (e.g. Google)',
-    linkUrlPlaceholder: 'URL (https://...)',
-    linkAdd: '＋ Add',
-    noLinkAdmin: 'No links registered yet',
-    noLinkUser: 'No links',
-    delete: 'Delete',
-    loading: 'Loading...',
-    guest: '👤 Guest Mode',
-    adminBadge: ' (Admin)',
-    noHistory: 'No history',
-    confirmDeleteChat: 'Delete this chat?',
-    confirmDeleteMemo: 'Delete this memo?',
-    confirmDeleteLink: 'Delete this link?',
-    confirmSignout: 'Sign out?',
-    confirmBackLogin: 'Return to login screen?',
+    memoSave: '💾 Save', memoDl: '📥 TXT', memoClear: '🗑️ Clear',
+    memoListTitle: '📚 Saved Memos', noMemo: 'No saved memos',
+    linkNamePlaceholder: 'Link name', linkUrlPlaceholder: 'URL',
+    linkAdd: '＋ Add', noLinkAdmin: 'No links yet', noLinkUser: 'No links',
+    delete: 'Delete', loading: 'Loading...',
+    guest: '👤 Guest Mode', adminBadge: ' (Admin)', noHistory: 'No history',
+    confirmDeleteChat: 'Delete this chat?', confirmDeleteMemo: 'Delete this memo?',
+    confirmDeleteLink: 'Delete this link?', confirmSignout: 'Sign out?',
+    confirmBackLogin: 'Return to login?',
     errUserIdRequired: 'Please enter user ID',
     errUserIdFormat: 'User ID must be 3-30 alphanumeric/underscore',
     errPasswordRequired: 'Password must be at least 6 characters',
     errLoginWrong: 'Invalid user ID or password',
     errUserExists: 'This user ID is already registered',
-    errSupabase: 'Supabase connection failed. Check /api/config.js',
+    errSupabase: 'Supabase connection failed.',
     errAccountFailed: 'Failed to create account',
     errLoginFailed: 'Login failed',
     signupDone: 'Account created. Please login.',
-    pinSet: 'Pin',
-    pinUnset: 'Unpin',
-    renameChat: 'Rename',
-    newChatName: 'Enter new chat name:',
-    newLinkName: 'New link name:',
-    newLinkUrl: 'New URL:',
-    memoBodyRequired: 'Please enter memo body',
-    memoSaved: 'Memo saved',
-    noContent: 'No content',
-    linkRequired: 'Please enter link name and URL',
-    invalidUrl: 'Invalid URL',
-    adminOnly: 'Admin only',
-    supabaseDisconnected: 'Supabase not connected',
-    addFailed: 'Failed to add: ',
-    updateFailed: 'Failed to update: ',
-    deleteFailed: 'Failed to delete: '
+    pinSet: 'Pin', pinUnset: 'Unpin', renameChat: 'Rename',
+    newChatName: 'Enter new chat name:', newLinkName: 'New link name:',
+    newLinkUrl: 'New URL:', memoBodyRequired: 'Please enter memo body',
+    memoSaved: 'Memo saved', noContent: 'No content',
+    linkRequired: 'Please enter link name and URL', invalidUrl: 'Invalid URL',
+    adminOnly: 'Admin only', supabaseDisconnected: 'Supabase not connected',
+    addFailed: 'Failed to add: ', updateFailed: 'Failed to update: ',
+    deleteFailed: 'Failed to delete: ',
+    openLink: '🔗 Open', edit: '✏️', del: '🗑️'
   },
 
   zh: {
-    login: '登录',
-    signup: '注册',
-    authSubLogin: '登录',
-    authSubSignup: '创建账户',
-    userIdPlaceholder: '用户ID（半角英数字）',
-    passwordPlaceholder: '密码（6位以上）',
-    remember: '保持登录状态',
-    or: '或',
+    login: '登录', signup: '注册',
+    authSubLogin: '登录', authSubSignup: '创建账户',
+    userIdPlaceholder: '用户ID', passwordPlaceholder: '密码（6位以上）',
+    remember: '保持登录状态', or: '或',
     guestBtn: '🚀 不登录直接使用（访客）',
-    hintLogin: '💡 请输入用户ID和密码登录',
-    hintSignup: '💡 设置用户ID（3-30字符）和密码（6位以上）',
-    history: '历史',
-    chatHistory: '💬 对话历史',
-    newChat: '＋ 新对话',
-    feature: '⚡ 功能',
-    signout: '退出',
-    loginScreen: '返回登录',
+    hintLogin: '💡 请输入用户ID和密码',
+    hintSignup: '💡 用户ID（3-30字符）和密码（6位以上）',
+    history: '历史', chatHistory: '💬 对话历史',
+    newChat: '＋ 新对话', feature: '⚡ 功能',
+    signout: '退出', loginScreen: '返回登录',
     promptPlaceholder: '输入消息... (Enter: 发送 / Shift+Enter: 换行)',
-    send: '发送',
-    memoBtn: '📝 备忘录',
-    linkBtn: '🔗 链接',
-    memoEditTitle: '✍️ 编辑 / 创建备忘录',
+    send: '发送', memoBtn: '📝 备忘录', linkBtn: '🔗 链接',
+    memoEditTitle: '✍️ 编辑备忘录',
     memoTitlePlaceholder: '输入标题...',
-    memoEditorPlaceholder: '在这里写备忘录...',
-    memoSave: '💾 保存 / 覆盖',
-    memoDl: '📥 TXT',
-    memoClear: '🗑️ 清空',
-    memoListTitle: '📚 保存的备忘录',
-    noMemo: '没有保存的备忘录',
-    linkNamePlaceholder: '链接名（例：Google）',
-    linkUrlPlaceholder: 'URL（https://...）',
-    linkAdd: '＋ 添加',
-    noLinkAdmin: '还没有注册链接',
-    noLinkUser: '没有链接',
-    delete: '删除',
-    loading: '加载中...',
-    guest: '👤 访客模式',
-    adminBadge: '（管理员）',
-    noHistory: '没有历史记录',
-    confirmDeleteChat: '删除此对话？',
-    confirmDeleteMemo: '删除此备忘录？',
-    confirmDeleteLink: '删除此链接？',
-    confirmSignout: '退出登录？',
-    confirmBackLogin: '返回登录画面？',
+    memoEditorPlaceholder: '在此写备忘录...',
+    memoSave: '💾 保存', memoDl: '📥 TXT', memoClear: '🗑️ 清空',
+    memoListTitle: '📚 保存的备忘录', noMemo: '没有保存的备忘录',
+    linkNamePlaceholder: '链接名', linkUrlPlaceholder: 'URL',
+    linkAdd: '＋ 添加', noLinkAdmin: '还没有链接', noLinkUser: '没有链接',
+    delete: '删除', loading: '加载中...',
+    guest: '👤 访客模式', adminBadge: '（管理员）', noHistory: '没有历史',
+    confirmDeleteChat: '删除此对话？', confirmDeleteMemo: '删除此备忘录？',
+    confirmDeleteLink: '删除此链接？', confirmSignout: '退出登录？',
+    confirmBackLogin: '返回登录？',
     errUserIdRequired: '请输入用户ID',
     errUserIdFormat: '用户ID必须是3-30位半角英数字或下划线',
     errPasswordRequired: '密码至少6位',
     errLoginWrong: '用户ID或密码错误',
     errUserExists: '该用户ID已注册',
-    errSupabase: 'Supabase连接失败。请检查 /api/config.js',
-    errAccountFailed: '账户创建失败',
-    errLoginFailed: '登录失败',
+    errSupabase: 'Supabase连接失败',
+    errAccountFailed: '账户创建失败', errLoginFailed: '登录失败',
     signupDone: '账户创建完成。请登录。',
-    pinSet: '置顶',
-    pinUnset: '取消置顶',
-    renameChat: '重命名',
-    newChatName: '输入新对话名称：',
-    newLinkName: '新链接名：',
-    newLinkUrl: '新URL：',
-    memoBodyRequired: '请输入备忘录内容',
-    memoSaved: '备忘录已保存',
-    noContent: '没有内容',
-    linkRequired: '请输入链接名和URL',
-    invalidUrl: 'URL格式错误',
-    adminOnly: '仅管理员可添加',
-    supabaseDisconnected: 'Supabase未连接',
-    addFailed: '添加失败：',
-    updateFailed: '更新失败：',
-    deleteFailed: '删除失败：'
+    pinSet: '置顶', pinUnset: '取消置顶', renameChat: '重命名',
+    newChatName: '输入新对话名：', newLinkName: '新链接名：',
+    newLinkUrl: '新URL：', memoBodyRequired: '请输入备忘录内容',
+    memoSaved: '备忘录已保存', noContent: '没有内容',
+    linkRequired: '请输入链接名和URL', invalidUrl: 'URL格式错误',
+    adminOnly: '仅管理员可添加', supabaseDisconnected: 'Supabase未连接',
+    addFailed: '添加失败：', updateFailed: '更新失败：',
+    deleteFailed: '删除失败：',
+    openLink: '🔗 打开', edit: '✏️', del: '🗑️'
   },
 
   ko: {
-    login: '로그인',
-    signup: '회원가입',
-    authSubLogin: '로그인',
-    authSubSignup: '계정 만들기',
-    userIdPlaceholder: '사용자 ID (영숫자)',
-    passwordPlaceholder: '비밀번호 (6자 이상)',
-    remember: '로그인 상태 유지',
-    or: '또는',
+    login: '로그인', signup: '회원가입',
+    authSubLogin: '로그인', authSubSignup: '계정 만들기',
+    userIdPlaceholder: '사용자 ID', passwordPlaceholder: '비밀번호 (6자+)',
+    remember: '로그인 상태 유지', or: '또는',
     guestBtn: '🚀 로그인 없이 사용 (게스트)',
-    hintLogin: '💡 사용자 ID와 비밀번호를 입력하세요',
-    hintSignup: '💡 사용자 ID (3-30자)와 비밀번호 (6자 이상) 설정',
-    history: '기록',
-    chatHistory: '💬 대화 기록',
-    newChat: '＋ 새 채팅',
-    feature: '⚡ 기능',
-    signout: '로그아웃',
-    loginScreen: '로그인 화면으로',
+    hintLogin: '💡 사용자 ID와 비밀번호 입력',
+    hintSignup: '💡 사용자 ID (3-30자), 비밀번호 (6자+)',
+    history: '기록', chatHistory: '💬 대화 기록',
+    newChat: '＋ 새 채팅', feature: '⚡ 기능',
+    signout: '로그아웃', loginScreen: '로그인 화면으로',
     promptPlaceholder: '메시지 입력... (Enter: 전송 / Shift+Enter: 줄바꿈)',
-    send: '전송',
-    memoBtn: '📝 메모',
-    linkBtn: '🔗 링크',
-    memoEditTitle: '✍️ 메모 편집 / 작성',
+    send: '전송', memoBtn: '📝 메모', linkBtn: '🔗 링크',
+    memoEditTitle: '✍️ 메모 편집',
     memoTitlePlaceholder: '제목 입력...',
-    memoEditorPlaceholder: '여기에 메모를 작성하세요...',
-    memoSave: '💾 저장 / 덮어쓰기',
-    memoDl: '📥 TXT',
-    memoClear: '🗑️ 지우기',
-    memoListTitle: '📚 저장된 메모',
-    noMemo: '저장된 메모가 없습니다',
-    linkNamePlaceholder: '링크 이름 (예: Google)',
-    linkUrlPlaceholder: 'URL (https://...)',
-    linkAdd: '＋ 추가',
-    noLinkAdmin: '등록된 링크가 없습니다',
-    noLinkUser: '링크 없음',
-    delete: '삭제',
-    loading: '로딩 중...',
-    guest: '👤 게스트 모드',
-    adminBadge: '(관리자)',
-    noHistory: '기록이 없습니다',
-    confirmDeleteChat: '이 채팅을 삭제하시겠습니까?',
-    confirmDeleteMemo: '이 메모를 삭제하시겠습니까?',
-    confirmDeleteLink: '이 링크를 삭제하시겠습니까?',
-    confirmSignout: '로그아웃하시겠습니까?',
-    confirmBackLogin: '로그인 화면으로 돌아가시겠습니까?',
-    errUserIdRequired: '사용자 ID를 입력하세요',
+    memoEditorPlaceholder: '여기에 메모 작성...',
+    memoSave: '💾 저장', memoDl: '📥 TXT', memoClear: '🗑️ 지우기',
+    memoListTitle: '📚 저장된 메모', noMemo: '저장된 메모 없음',
+    linkNamePlaceholder: '링크 이름', linkUrlPlaceholder: 'URL',
+    linkAdd: '＋ 추가', noLinkAdmin: '등록된 링크 없음', noLinkUser: '링크 없음',
+    delete: '삭제', loading: '로딩 중...',
+    guest: '👤 게스트 모드', adminBadge: '(관리자)', noHistory: '기록 없음',
+    confirmDeleteChat: '이 채팅 삭제?', confirmDeleteMemo: '이 메모 삭제?',
+    confirmDeleteLink: '이 링크 삭제?', confirmSignout: '로그아웃?',
+    confirmBackLogin: '로그인으로 돌아가기?',
+    errUserIdRequired: '사용자 ID 입력',
     errUserIdFormat: '사용자 ID는 3-30자 영숫자/언더스코어',
     errPasswordRequired: '비밀번호는 6자 이상',
-    errLoginWrong: '사용자 ID 또는 비밀번호가 잘못되었습니다',
-    errUserExists: '이미 등록된 사용자 ID입니다',
-    errSupabase: 'Supabase 연결 실패. /api/config.js 확인',
-    errAccountFailed: '계정 생성 실패',
-    errLoginFailed: '로그인 실패',
+    errLoginWrong: '사용자 ID 또는 비밀번호 오류',
+    errUserExists: '이미 등록된 사용자 ID',
+    errSupabase: 'Supabase 연결 실패',
+    errAccountFailed: '계정 생성 실패', errLoginFailed: '로그인 실패',
     signupDone: '계정 생성 완료. 로그인하세요.',
-    pinSet: '고정',
-    pinUnset: '고정 해제',
-    renameChat: '이름 변경',
-    newChatName: '새 채팅 이름을 입력하세요:',
-    newLinkName: '새 링크 이름:',
-    newLinkUrl: '새 URL:',
-    memoBodyRequired: '메모 내용을 입력하세요',
-    memoSaved: '메모가 저장되었습니다',
-    noContent: '내용 없음',
-    linkRequired: '링크 이름과 URL을 입력하세요',
-    invalidUrl: '올바른 URL을 입력하세요',
-    adminOnly: '관리자만 추가 가능',
-    supabaseDisconnected: 'Supabase 미연결',
-    addFailed: '추가 실패: ',
-    updateFailed: '업데이트 실패: ',
-    deleteFailed: '삭제 실패: '
+    pinSet: '고정', pinUnset: '고정 해제', renameChat: '이름 변경',
+    newChatName: '새 채팅 이름:', newLinkName: '새 링크 이름:',
+    newLinkUrl: '새 URL:', memoBodyRequired: '메모 내용 입력',
+    memoSaved: '메모 저장됨', noContent: '내용 없음',
+    linkRequired: '링크 이름과 URL 입력', invalidUrl: 'URL 형식 오류',
+    adminOnly: '관리자만 추가 가능', supabaseDisconnected: 'Supabase 미연결',
+    addFailed: '추가 실패: ', updateFailed: '업데이트 실패: ',
+    deleteFailed: '삭제 실패: ',
+    openLink: '🔗 열기', edit: '✏️', del: '🗑️'
   }
 };
 
@@ -1384,72 +1304,61 @@ function setLanguage(lang) {
 
 function applyLanguage() {
   const lang = state.lang || 'ja';
-
-  // document の lang 属性
   document.documentElement.lang = lang;
 
-  // 言語ボタンの active 切替
   document.querySelectorAll('.lang-switch button, .auth-lang-switch button').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
 
   // 認証画面
-  document.getElementById('tabLogin').textContent = t('login');
-  document.getElementById('tabSignup').textContent = t('signup');
-  document.getElementById('authUserId').placeholder = t('userIdPlaceholder');
-  document.getElementById('authPassword').placeholder = t('passwordPlaceholder');
-  document.getElementById('labelRemember').textContent = t('remember');
-  document.getElementById('authDividerText').textContent = t('or');
-  document.getElementById('guestBtn').textContent = t('guestBtn');
-  document.getElementById('authSubmitBtn').textContent =
-    state.authMode === 'login' ? t('login') : t('signup');
+  const el = id => document.getElementById(id);
+  el('tabLogin').textContent = t('login');
+  el('tabSignup').textContent = t('signup');
+  el('authUserId').placeholder = t('userIdPlaceholder');
+  el('authPassword').placeholder = t('passwordPlaceholder');
+  el('labelRemember').textContent = t('remember');
+  el('authDividerText').textContent = t('or');
+  el('guestBtn').textContent = t('guestBtn');
+  el('authSubmitBtn').textContent = state.authMode === 'login' ? t('login') : t('signup');
 
   if (state.authMode === 'login') {
-    document.getElementById('authSub').textContent = t('authSubLogin');
-    document.getElementById('authHint').textContent = t('hintLogin');
+    el('authSub').textContent = t('authSubLogin');
+    el('authHint').textContent = t('hintLogin');
   } else {
-    document.getElementById('authSub').textContent = t('authSubSignup');
-    document.getElementById('authHint').textContent = t('hintSignup');
+    el('authSub').textContent = t('authSubSignup');
+    el('authHint').textContent = t('hintSignup');
   }
 
   // ヘッダー・サイドバー
-  document.getElementById('labelHistory').textContent = t('history');
-  document.getElementById('labelHistoryHeader').textContent = t('history');
-  document.getElementById('labelChatHistory').textContent = t('chatHistory');
-  document.getElementById('newChatBtn').textContent = t('newChat');
-  document.getElementById('featureBtn').textContent = t('feature');
-
-  // サインアウトボタン
-  document.getElementById('signoutLabel').textContent =
-    state.isGuest ? t('loginScreen') : t('signout');
+  el('labelHistorySide').textContent = t('history');
+  el('labelHistoryHeader').textContent = t('history');
+  el('labelChatHistory').textContent = t('chatHistory');
+  el('newChatBtn').textContent = t('newChat');
+  el('featureBtn').textContent = t('feature');
+  el('signoutLabel').textContent = state.isGuest ? t('loginScreen') : t('signout');
 
   // チャット入力
-  document.getElementById('promptInput').placeholder = t('promptPlaceholder');
-  document.getElementById('sendBtn').textContent = t('send');
+  el('promptInput').placeholder = t('promptPlaceholder');
+  el('sendBtn').textContent = t('send');
 
   // モーダル
-  document.getElementById('tabMemoBtn').textContent = t('memoBtn');
-  document.getElementById('tabLinkBtn').textContent = t('linkBtn');
-  document.getElementById('memoEditTitle').textContent = t('memoEditTitle');
-  document.getElementById('memoTitleInput').placeholder = t('memoTitlePlaceholder');
-  document.getElementById('memoEditor').placeholder = t('memoEditorPlaceholder');
-  document.getElementById('memoSaveBtn').textContent = t('memoSave');
-  document.getElementById('memoDlBtn').textContent = t('memoDl');
-  document.getElementById('memoClearBtn').textContent = t('memoClear');
-  document.getElementById('memoListTitle').textContent = t('memoListTitle');
-  document.getElementById('linkNameInput').placeholder = t('linkNamePlaceholder');
-  document.getElementById('linkUrlInput').placeholder = t('linkUrlPlaceholder');
-  document.getElementById('linkAddBtn').textContent = t('linkAdd');
+  el('tabMemoBtn').textContent = t('memoBtn');
+  el('tabLinkBtn').textContent = t('linkBtn');
+  el('memoEditTitle').textContent = t('memoEditTitle');
+  el('memoTitleInput').placeholder = t('memoTitlePlaceholder');
+  el('memoEditor').placeholder = t('memoEditorPlaceholder');
+  el('memoSaveBtn').textContent = t('memoSave');
+  el('memoDlBtn').textContent = t('memoDl');
+  el('memoClearBtn').textContent = t('memoClear');
+  el('memoListTitle').textContent = t('memoListTitle');
+  el('linkNameInput').placeholder = t('linkNamePlaceholder');
+  el('linkUrlInput').placeholder = t('linkUrlPlaceholder');
+  el('linkAddBtn').textContent = t('linkAdd');
 
-  // ユーザーバッジ再更新
   updateUserBadge();
-
-  // 履歴・メモ・リンクの再描画
   renderSidebarHistory();
   renderMemoList();
   renderLinkList();
-
-  // サイドバーボタン再更新
   forceUpdateSidebarButtons();
 }
 
@@ -1482,9 +1391,7 @@ function setAuthBusy(busy) {
   state.authBusy = busy;
   const btn = document.getElementById('authSubmitBtn');
   btn.disabled = busy;
-  btn.textContent = busy
-    ? '...'
-    : (state.authMode === 'login' ? t('login') : t('signup'));
+  btn.textContent = busy ? '...' : (state.authMode === 'login' ? t('login') : t('signup'));
 }
 
 /* ========================================================
@@ -1496,9 +1403,7 @@ function getSupabaseStorageKey() {
     const url = new URL(SUPABASE_URL);
     const ref = url.hostname.split('.')[0];
     return `sb-${ref}-auth-token`;
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
 }
 
 function moveSessionToTemp() {
@@ -1568,8 +1473,7 @@ async function handleAuthSubmit() {
   try {
     if (state.authMode === 'signup') {
       const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
+        email, password,
         options: { data: { user_id: userId } }
       });
 
@@ -1583,11 +1487,9 @@ async function handleAuthSubmit() {
         switchAuthTab('login');
         setAuthBusy(false);
       }
-
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
+        email, password
       });
 
       if (error) throw error;
@@ -1595,11 +1497,9 @@ async function handleAuthSubmit() {
 
       await handleAuthSuccess(data.user);
     }
-
   } catch (err) {
     console.error(err);
     let msg = err.message || 'Error';
-
     if (/Invalid login credentials/i.test(msg)) msg = t('errLoginWrong');
     else if (/User already registered/i.test(msg)) msg = t('errUserExists');
     else if (/Password should be at least/i.test(msg)) msg = t('errPasswordRequired');
@@ -1639,14 +1539,11 @@ async function handleAuthSuccess(user) {
 
   try {
     if (supabaseClient) {
-      await supabaseClient
-        .from('profiles')
+      await supabaseClient.from('profiles')
         .update({ is_admin: state.isAdmin })
         .eq('id', user.id);
     }
-  } catch (e) {
-    console.warn('profiles sync failed:', e);
-  }
+  } catch (e) { console.warn(e); }
 
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('visible');
@@ -1703,9 +1600,7 @@ function restoreGuestHistory() {
   let sessions = [];
   try {
     sessions = JSON.parse(localStorage.getItem('chat_sessions_guest') || '[]');
-  } catch (e) {
-    sessions = [];
-  }
+  } catch (e) { sessions = []; }
 
   if (!Array.isArray(sessions) || sessions.length === 0) {
     createNewChat();
@@ -1713,11 +1608,9 @@ function restoreGuestHistory() {
   }
 
   sessions.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
   const latest = sessions[0];
   state.currentSessionId = latest.id;
   state.chatHistory = JSON.parse(JSON.stringify(latest.history || []));
-
   renderChatLogUI();
   renderSidebarHistory();
 }
@@ -1734,9 +1627,7 @@ async function handleSignOut() {
     if (supabaseClient && !state.isGuest) {
       await supabaseClient.auth.signOut();
     }
-  } catch (e) {
-    console.warn('signOut error:', e);
-  }
+  } catch (e) { console.warn(e); }
 
   const key = getSupabaseStorageKey();
   if (key) {
@@ -1819,16 +1710,12 @@ function forceUpdateSidebarButtons() {
   const sidebar = document.getElementById('sidebar');
   const sidebarBtn = document.getElementById('sidebarToggleBtn');
   const headerBtn = document.getElementById('historyHeaderBtn');
-
   if (!sidebar) return;
 
   const isClosed = sidebar.classList.contains('collapsed');
   const label = t('history');
 
-  if (sidebarBtn) {
-    sidebarBtn.innerHTML = `${isClosed ? '⇒' : '⇐'} <span>${label}</span>`;
-  }
-
+  if (sidebarBtn) sidebarBtn.innerHTML = `${isClosed ? '⇒' : '⇐'} <span>${label}</span>`;
   if (headerBtn) {
     if (isClosed) {
       headerBtn.style.display = 'inline-flex';
@@ -1858,27 +1745,20 @@ function getSavedSessions() {
 }
 
 function saveSessions(sessions) {
-  try {
-    localStorage.setItem(getLocalKey(), JSON.stringify(sessions));
-  } catch (e) { console.warn(e); }
+  try { localStorage.setItem(getLocalKey(), JSON.stringify(sessions)); }
+  catch (e) { console.warn(e); }
 }
 
 async function loadChatHistoryFromCloud() {
   if (!state.isGuest && supabaseClient) {
     try {
       const { data, error } = await supabaseClient
-        .from('chats')
-        .select('*')
-        .order('updated_at', { ascending: false });
-
+        .from('chats').select('*').order('updated_at', { ascending: false });
       if (error) throw error;
-
       if (data && data.length) {
         const sessions = data.map(row => ({
-          id: row.session_id,
-          title: row.title,
-          customTitle: row.custom_title,
-          pinned: row.pinned,
+          id: row.session_id, title: row.title,
+          customTitle: row.custom_title, pinned: row.pinned,
           date: new Date(row.updated_at).toLocaleString(),
           history: row.history || []
         }));
@@ -1893,10 +1773,8 @@ async function syncSessionToCloud(session) {
   if (state.isGuest || !supabaseClient || !state.user) return;
   try {
     await supabaseClient.from('chats').upsert({
-      user_id: state.user.id,
-      session_id: session.id,
-      title: session.title,
-      history: session.history,
+      user_id: state.user.id, session_id: session.id,
+      title: session.title, history: session.history,
       pinned: session.pinned || false,
       custom_title: session.customTitle || false,
       updated_at: new Date().toISOString()
@@ -1908,24 +1786,19 @@ async function deleteSessionFromCloud(sessionId) {
   if (state.isGuest || !supabaseClient || !state.user) return;
   try {
     await supabaseClient.from('chats').delete()
-      .eq('user_id', state.user.id)
-      .eq('session_id', sessionId);
+      .eq('user_id', state.user.id).eq('session_id', sessionId);
   } catch (e) { console.warn(e); }
 }
 
 function renderSidebarHistory() {
   const container = document.getElementById('historyList');
   const sessions = getSavedSessions();
-
   sessions.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
   container.innerHTML = '';
 
   if (sessions.length === 0) {
-    container.innerHTML = `
-      <div style="color:#8097b3;font-size:0.82rem;text-align:center;padding:20px 0;">
-        ${sanitizeHTML(t('noHistory'))}
-      </div>`;
+    container.innerHTML = `<div style="color:#8097b3;font-size:0.82rem;text-align:center;padding:20px 0;">${sanitizeHTML(t('noHistory'))}</div>`;
     return;
   }
 
@@ -1960,4 +1833,461 @@ function renderSidebarHistory() {
     delBtn.className = 'history-btn del-btn';
     delBtn.textContent = '✕';
     delBtn.title = t('delete');
-    delBtn
+    delBtn.onclick = (e) => { e.stopPropagation(); deleteSession(session.id); };
+
+    actions.append(pinBtn, editBtn, delBtn);
+    item.append(title, actions);
+    item.onclick = () => loadSession(session.id);
+    container.appendChild(item);
+  });
+}
+
+function createNewChat() {
+  state.currentSessionId = Date.now().toString();
+  state.chatHistory = [{ role: 'ai', text: 'こんにちは！質問を入力すると会話が自動保存されます。' }];
+  autoSaveCurrentSession(state.currentSessionId);
+  renderChatLogUI();
+  renderSidebarHistory();
+}
+
+function loadSession(id) {
+  const sessions = getSavedSessions();
+  const session = sessions.find(s => String(s.id) === String(id));
+  if (!session) return;
+  state.currentSessionId = session.id;
+  state.chatHistory = JSON.parse(JSON.stringify(session.history || []));
+  renderChatLogUI();
+  renderSidebarHistory();
+}
+
+function deleteSession(id) {
+  if (!confirm(t('confirmDeleteChat'))) return;
+  let sessions = getSavedSessions().filter(s => s.id !== id);
+  saveSessions(sessions);
+  deleteSessionFromCloud(id);
+  if (state.currentSessionId === id) {
+    const remaining = getSavedSessions();
+    if (remaining.length > 0) loadSession(remaining[0].id);
+    else createNewChat();
+  } else {
+    renderSidebarHistory();
+  }
+}
+
+function togglePinSession(id) {
+  const sessions = getSavedSessions();
+  const s = sessions.find(s => s.id === id);
+  if (!s) return;
+  s.pinned = !s.pinned;
+  saveSessions(sessions);
+  syncSessionToCloud(s);
+  renderSidebarHistory();
+}
+
+function renameSession(id) {
+  const sessions = getSavedSessions();
+  const s = sessions.find(s => s.id === id);
+  if (!s) return;
+  const newTitle = prompt(t('newChatName'), s.title);
+  if (newTitle !== null && newTitle.trim() !== '') {
+    s.title = newTitle.trim();
+    s.customTitle = true;
+    saveSessions(sessions);
+    syncSessionToCloud(s);
+    renderSidebarHistory();
+  }
+}
+
+/* ========================================================
+   チャット表示・送信
+   ======================================================== */
+
+function renderChatLogUI() {
+  const chatLog = document.getElementById('chatLog');
+  chatLog.innerHTML = '';
+  state.chatHistory.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'message ' + (item.role === 'user' ? 'user-msg' : 'ai-msg');
+    div.textContent = item.text;
+    chatLog.appendChild(div);
+  });
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function appendUserMsgUI(text) {
+  const chatLog = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'message user-msg';
+  div.textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('promptInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const sessionId = state.currentSessionId;
+  appendUserMsgUI(text);
+  state.chatHistory.push({ role: 'user', text });
+  autoSaveCurrentSession(sessionId);
+  input.value = '';
+
+  const placeholder = { role: 'ai', text: '⏳ 生成中...' };
+  state.chatHistory.push(placeholder);
+  renderChatLogUI();
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: text })
+    });
+    let reply = '';
+    if (res.ok) {
+      const data = await res.json();
+      reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text || '（応答なし）';
+    } else {
+      reply = 'エラー: サーバー応答 ' + res.status;
+    }
+    placeholder.text = reply;
+  } catch (e) {
+    placeholder.text = '通信エラー: ' + e.message;
+  }
+
+  autoSaveCurrentSession(sessionId);
+  renderChatLogUI();
+}
+
+function autoSaveCurrentSession(sessionId) {
+  let sessions = getSavedSessions();
+  let session = sessions.find(s => s.id === sessionId);
+  const firstUserMsg = state.chatHistory.find(m => m.role === 'user')?.text || '新しい会話';
+  const title = firstUserMsg.length > 20 ? firstUserMsg.slice(0, 20) + '...' : firstUserMsg;
+
+  if (session) {
+    session.history = state.chatHistory;
+    if (!session.customTitle) session.title = title;
+    session.date = new Date().toLocaleString();
+  } else {
+    sessions.unshift({
+      id: sessionId, title, customTitle: false, pinned: false,
+      date: new Date().toLocaleString(), history: state.chatHistory
+    });
+  }
+
+  saveSessions(sessions);
+  if (!state.isGuest && state.user && supabaseClient) {
+    const saved = sessions.find(s => s.id === sessionId);
+    if (saved) syncSessionToCloud(saved);
+  }
+  renderSidebarHistory();
+}
+
+/* ========================================================
+   メモ
+   ======================================================== */
+
+function getMemoKey() {
+  return state.isGuest ? 'memo_list_guest' : 'memo_list_' + state.user.id;
+}
+
+function getMemoList() {
+  try { return JSON.parse(localStorage.getItem(getMemoKey()) || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveMemoList(list) {
+  localStorage.setItem(getMemoKey(), JSON.stringify(list));
+}
+
+async function saveMemoItem() {
+  const titleInput = document.getElementById('memoTitleInput');
+  const editor = document.getElementById('memoEditor');
+  const title = titleInput.value.trim() || 'Untitled';
+  const body = editor.value.trim();
+
+  if (!body) { alert(t('memoBodyRequired')); return; }
+
+  const list = getMemoList();
+  if (state.currentMemoId) {
+    const idx = list.findIndex(m => m.id === state.currentMemoId);
+    if (idx !== -1) {
+      list[idx] = { ...list[idx], title, body, date: new Date().toLocaleString() };
+    }
+  } else {
+    const newMemo = { id: Date.now().toString(), title, body, date: new Date().toLocaleString() };
+    list.push(newMemo);
+    state.currentMemoId = newMemo.id;
+  }
+  saveMemoList(list);
+  renderMemoList();
+  alert(t('memoSaved'));
+}
+
+function renderMemoList() {
+  const container = document.getElementById('memoSavedList');
+  const list = getMemoList();
+  container.innerHTML = '';
+
+  if (list.length === 0) {
+    container.innerHTML = `<div style="color:#8097b3;font-size:0.85rem;text-align:center;padding:20px 0;">${sanitizeHTML(t('noMemo'))}</div>`;
+    return;
+  }
+
+  list.forEach(memo => {
+    const item = document.createElement('div');
+    item.className = 'saved-item';
+
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'saved-item-title';
+    titleDiv.innerHTML = `${sanitizeHTML(memo.title)} <small>(${sanitizeHTML(memo.date)})</small>`;
+    titleDiv.onclick = () => loadMemoItem(memo.id);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn danger';
+    delBtn.textContent = t('delete');
+    delBtn.onclick = () => deleteMemoItem(memo.id);
+
+    item.append(titleDiv, delBtn);
+    container.appendChild(item);
+  });
+}
+
+function loadMemoItem(id) {
+  const memo = getMemoList().find(m => m.id === id);
+  if (!memo) return;
+  state.currentMemoId = memo.id;
+  document.getElementById('memoTitleInput').value = memo.title;
+  document.getElementById('memoEditor').value = memo.body;
+}
+
+function deleteMemoItem(id) {
+  if (!confirm(t('confirmDeleteMemo'))) return;
+  let list = getMemoList().filter(m => m.id !== id);
+  saveMemoList(list);
+  if (state.currentMemoId === id) {
+    state.currentMemoId = null;
+    document.getElementById('memoTitleInput').value = '';
+    document.getElementById('memoEditor').value = '';
+  }
+  renderMemoList();
+}
+
+function clearMemoEditor() {
+  state.currentMemoId = null;
+  document.getElementById('memoTitleInput').value = '';
+  document.getElementById('memoEditor').value = '';
+}
+
+function downloadMemoTxt() {
+  const title = document.getElementById('memoTitleInput').value.trim() || 'memo';
+  const body = document.getElementById('memoEditor').value;
+  if (!body) { alert(t('noContent')); return; }
+  const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = title + '.txt';
+  a.click();
+}
+
+/* ========================================================
+   リンク
+   ======================================================== */
+
+async function renderLinkList() {
+  const container = document.getElementById('linkList');
+  if (!container) return;
+
+  container.innerHTML = `<div style="color:#8097b3;font-size:0.85rem;text-align:center;padding:20px 0;">${sanitizeHTML(t('loading'))}</div>`;
+
+  let links = [];
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('links').select('*').order('created_at', { ascending: false });
+      if (!error && data) links = data;
+    } catch (e) { console.warn(e); }
+  }
+
+  if (links.length === 0) {
+    try { links = JSON.parse(localStorage.getItem('link_list_cache') || '[]'); } catch (e) {}
+  } else {
+    localStorage.setItem('link_list_cache', JSON.stringify(links));
+  }
+
+  container.innerHTML = '';
+
+  if (links.length === 0) {
+    container.innerHTML = `<div style="color:#8097b3;font-size:0.85rem;text-align:center;padding:20px 0;">${sanitizeHTML(state.isAdmin ? t('noLinkAdmin') : t('noLinkUser'))}</div>`;
+    return;
+  }
+
+  links.forEach(link => {
+    const item = document.createElement('div');
+    item.className = 'link-item';
+
+    const info = document.createElement('div');
+    info.className = 'link-info';
+    info.innerHTML = `
+      <div class="link-name">${sanitizeHTML(link.name)}</div>
+      <div class="link-url">${sanitizeHTML(link.url)}</div>
+    `;
+
+    const actions = document.createElement('div');
+    actions.className = 'link-actions';
+
+    const openBtn = document.createElement('button');
+    openBtn.className = 'btn primary';
+    openBtn.textContent = t('openLink');
+    openBtn.onclick = () => window.open(link.url, '_blank', 'noopener,noreferrer');
+    actions.appendChild(openBtn);
+
+    if (state.isAdmin) {
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn';
+      editBtn.textContent = t('edit');
+      editBtn.onclick = () => editLinkItem(link);
+      actions.appendChild(editBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.textContent = t('del');
+      delBtn.onclick = () => deleteLinkItem(link.id);
+      actions.appendChild(delBtn);
+    }
+
+    item.append(info, actions);
+    container.appendChild(item);
+  });
+}
+
+async function addLinkItem() {
+  if (!state.isAdmin) { alert(t('adminOnly')); return; }
+
+  const nameInput = document.getElementById('linkNameInput');
+  const urlInput = document.getElementById('linkUrlInput');
+  const name = nameInput.value.trim();
+  let url = urlInput.value.trim();
+
+  if (!name || !url) { alert(t('linkRequired')); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch (e) { alert(t('invalidUrl')); return; }
+
+  if (!supabaseClient) { alert(t('supabaseDisconnected')); return; }
+
+  try {
+    const { error } = await supabaseClient.from('links').insert({
+      name, url, created_by: state.user.id
+    });
+    if (error) throw error;
+    nameInput.value = '';
+    urlInput.value = '';
+    await renderLinkList();
+  } catch (e) {
+    console.error(e);
+    alert(t('addFailed') + e.message);
+  }
+}
+
+async function editLinkItem(link) {
+  if (!state.isAdmin) return;
+  const newName = prompt(t('newLinkName'), link.name);
+  if (newName === null || !newName.trim()) return;
+  const newUrl = prompt(t('newLinkUrl'), link.url);
+  if (newUrl === null || !newUrl.trim()) return;
+
+  try {
+    const { error } = await supabaseClient.from('links')
+      .update({ name: newName.trim(), url: newUrl.trim() })
+      .eq('id', link.id);
+    if (error) throw error;
+    await renderLinkList();
+  } catch (e) { alert(t('updateFailed') + e.message); }
+}
+
+async function deleteLinkItem(id) {
+  if (!state.isAdmin) return;
+  if (!confirm(t('confirmDeleteLink'))) return;
+  try {
+    const { error } = await supabaseClient.from('links').delete().eq('id', id);
+    if (error) throw error;
+    await renderLinkList();
+  } catch (e) { alert(t('deleteFailed') + e.message); }
+}
+
+/* ========================================================
+   モーダル・タブ
+   ======================================================== */
+
+function openFeatureModal() {
+  document.getElementById('featureModal').classList.add('show');
+  updateAdminUI();
+  renderMemoList();
+  renderLinkList();
+}
+
+function closeFeatureModal() {
+  document.getElementById('featureModal').classList.remove('show');
+}
+
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  if (e && e.currentTarget) e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  updateAdminUI();
+  if (tabId === 'memoTab') renderMemoList();
+  if (tabId === 'linkTab') renderLinkList();
+}
+
+/* ========================================================
+   初期化
+   ======================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('promptInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  switchAuthTab('login');
+
+  // 言語設定を復元
+  applyLanguage();
+
+  const rememberEl = document.getElementById('authRemember');
+  if (rememberEl) {
+    const savedRemember = localStorage.getItem('auth_remember');
+    rememberEl.checked = savedRemember !== 'false';
+  }
+
+  if (supabaseClient) {
+    supabaseClient.auth.getSession().then(({ data }) => {
+      const noPersist = sessionStorage.getItem('no_persist');
+      if (data?.session?.user && noPersist !== '1') {
+        handleAuthSuccess(data.session.user);
+      } else if (data?.session?.user && noPersist === '1') {
+        supabaseClient.auth.signOut().then(() => forceUpdateSidebarButtons());
+      } else {
+        forceUpdateSidebarButtons();
+      }
+    });
+  } else {
+    forceUpdateSidebarButtons();
+  }
+
+  document.getElementById('featureModal').addEventListener('click', (e) => {
+    if (e.target.id === 'featureModal') closeFeatureModal();
+  });
+
+  forceUpdateSidebarButtons();
+});
+</script>
+
+</body>
+</html>
