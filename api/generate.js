@@ -25,7 +25,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const MODEL = 'gemini-2.0-flash';
+    // ★ 最新モデルに変更
+    const MODEL = 'gemini-3.6-flash';
     const endpoint =
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
 
