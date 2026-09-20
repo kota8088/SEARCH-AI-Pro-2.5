@@ -538,6 +538,84 @@ main {
   width: 100%;
 }
 
+/* ★ AI回答ブロック（本文・要約） */
+.ai-block {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.025), rgba(0,234,255,0.018));
+  border: 1px solid rgba(0,234,255,0.12);
+}
+.ai-block:last-child { margin-bottom: 0; }
+
+.ai-block.summary-block {
+  background: linear-gradient(145deg, rgba(155,92,255,0.055), rgba(0,234,255,0.025));
+  border-color: rgba(155,92,255,0.22);
+}
+
+.ai-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0,234,255,0.10);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.summary-block .ai-block-header {
+  border-bottom-color: rgba(155,92,255,0.20);
+}
+
+.ai-block-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #76efff;
+}
+.summary-block .ai-block-title { color: #d0b8ff; }
+
+.ai-block-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ai-block-body {
+  white-space: pre-wrap;
+  color: #d9e8fb;
+  line-height: 1.7;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.speech-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(0,234,255,0.24);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  color: #cbeeff;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.speech-btn:hover {
+  background: rgba(0,234,255,0.08);
+  border-color: rgba(0,234,255,0.52);
+  color: #ffffff;
+}
+.speech-btn.stop-btn {
+  background: rgba(255,60,100,0.06);
+  border-color: rgba(255,90,125,0.28);
+  color: #ff9ab0;
+}
+.speech-btn.stop-btn:hover {
+  background: rgba(255,70,110,0.14);
+  border-color: rgba(255,90,125,0.55);
+}
+
 footer {
   padding: 15px 20px;
   background: rgba(4,9,25,0.82);
@@ -780,6 +858,7 @@ textarea:focus {
     z-index: 500;
   }
   #sidebar.collapsed {
+      #sidebar.collapsed {
     margin-left: 0;
     transform: translateX(-100%);
   }
@@ -836,7 +915,8 @@ textarea:focus {
 </head>
 
 <body>
-  <!-- =====================================================
+
+<!-- =====================================================
      認証画面
      ===================================================== -->
 <div id="authScreen">
@@ -958,16 +1038,12 @@ textarea:focus {
       <button class="tab-btn" onclick="switchTab(event, 'linkTab')" id="tabLinkBtn">🔗 リンク</button>
     </div>
 
-    <!-- メモタブ -->
     <div class="tab-content active" id="memoTab">
       <div class="memo-split">
         <div class="memo-panel">
           <div class="memo-panel-title" id="memoEditTitle">✍️ メモ入力・編集</div>
-
           <input type="text" id="memoTitleInput" class="memo-title-input" placeholder="タイトルを入力...">
-
           <textarea id="memoEditor" class="memo-editor" placeholder="ここにメモを入力..."></textarea>
-
           <div class="memo-actions">
             <button class="btn" onclick="saveMemoItem()" id="memoSaveBtn">💾 保存 / 上書き</button>
             <button class="btn" onclick="downloadMemoTxt()" id="memoDlBtn">📥 TXT</button>
@@ -982,7 +1058,6 @@ textarea:focus {
       </div>
     </div>
 
-    <!-- リンクタブ -->
     <div class="tab-content" id="linkTab">
       <div class="link-panel">
         <div class="link-form admin-only" id="linkAdminForm">
@@ -1091,7 +1166,12 @@ const TRANSLATIONS = {
     supabaseDisconnected: 'Supabase未接続',
     addFailed: '追加に失敗しました: ', updateFailed: '更新に失敗: ',
     deleteFailed: '削除に失敗: ', openLink: '🔗 開く',
-    edit: '✏️', del: '🗑️'
+    edit: '✏️', del: '🗑️',
+    bodyLabel: '📄 本文', summaryLabel: '📝 要約',
+    speak: '🔊 読み上げ', stop: '⏹️ 停止',
+    goSummary: '⬇ 要約へ移動', goArticle: '⬆ 本文へ移動',
+    noSummary: '要約はありません',
+    generating: '⏳ 生成中...'
   },
   en: {
     login: 'Login', signup: 'Sign Up',
@@ -1135,7 +1215,12 @@ const TRANSLATIONS = {
     adminOnly: 'Admin only', supabaseDisconnected: 'Supabase not connected',
     addFailed: 'Failed to add: ', updateFailed: 'Failed to update: ',
     deleteFailed: 'Failed to delete: ', openLink: '🔗 Open',
-    edit: '✏️', del: '🗑️'
+    edit: '✏️', del: '🗑️',
+    bodyLabel: '📄 Answer', summaryLabel: '📝 Summary',
+    speak: '🔊 Speak', stop: '⏹️ Stop',
+    goSummary: '⬇ To Summary', goArticle: '⬆ To Answer',
+    noSummary: 'No summary',
+    generating: '⏳ Generating...'
   },
   zh: {
     login: '登录', signup: '注册',
@@ -1178,7 +1263,12 @@ const TRANSLATIONS = {
     adminOnly: '仅管理员可添加', supabaseDisconnected: 'Supabase未连接',
     addFailed: '添加失败：', updateFailed: '更新失败：',
     deleteFailed: '删除失败：', openLink: '🔗 打开',
-    edit: '✏️', del: '🗑️'
+    edit: '✏️', del: '🗑️',
+    bodyLabel: '📄 正文', summaryLabel: '📝 摘要',
+    speak: '🔊 朗读', stop: '⏹️ 停止',
+    goSummary: '⬇ 到摘要', goArticle: '⬆ 到正文',
+    noSummary: '没有摘要',
+    generating: '⏳ 生成中...'
   },
   ko: {
     login: '로그인', signup: '회원가입',
@@ -1221,7 +1311,12 @@ const TRANSLATIONS = {
     adminOnly: '관리자만 추가 가능', supabaseDisconnected: 'Supabase 미연결',
     addFailed: '추가 실패: ', updateFailed: '업데이트 실패: ',
     deleteFailed: '삭제 실패: ', openLink: '🔗 열기',
-    edit: '✏️', del: '🗑️'
+    edit: '✏️', del: '🗑️',
+    bodyLabel: '📄 본문', summaryLabel: '📝 요약',
+    speak: '🔊 읽기', stop: '⏹️ 정지',
+    goSummary: '⬇ 요약으로', goArticle: '⬆ 본문으로',
+    noSummary: '요약 없음',
+    generating: '⏳ 생성 중...'
   }
 };
 
@@ -1272,11 +1367,10 @@ function applyLanguage() {
     setText('authHint', 'hintSignup');
   }
 
-  // ★ 重要: サイドバーとヘッダーの全テキスト
   setText('labelHistorySide', 'history');
   setText('labelHistoryHeader', 'history');
   setText('labelChatHistory', 'chatHistory');
-  setText('newChatBtn', 'newChat');       // ← 新しいチャット
+  setText('newChatBtn', 'newChat');
   setText('featureBtn', 'feature');
   setText('signoutLabel', state.isGuest ? 'loginScreen' : 'signout');
   el('promptInput').placeholder = t('promptPlaceholder');
@@ -1361,6 +1455,49 @@ function moveSessionToLocal() {
     localStorage.setItem(key, value);
     sessionStorage.removeItem(key);
   }
+}
+
+/* ========================================================
+   音声読み上げ
+   ======================================================== */
+
+function speakText(text, langCode) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const langMap = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
+  utterance.lang = langMap[langCode || state.lang] || 'ja-JP';
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+/* ========================================================
+   AI応答を「要約」「本文」に分ける
+   ======================================================== */
+
+function parseAiResponse(rawText) {
+  const text = String(rawText || '').trim();
+
+  const summaryMatch = text.match(/【要約】\s*([\s\S]*?)(?=\s*【本文】|$)/);
+  const bodyMatch = text.match(/【本文】\s*([\s\S]*)$/);
+
+  if (summaryMatch && bodyMatch) {
+    return {
+      summary: summaryMatch[1].trim(),
+      body: bodyMatch[1].trim()
+    };
+  }
+
+  return {
+    summary: '',
+    body: text
+  };
 }
 
 /* ========================================================
@@ -1463,7 +1600,6 @@ async function handleAuthSuccess(user) {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('visible');
 
-  // ★ 言語適用（UI全体を翻訳）
   applyLanguage();
   updateAdminUI();
   updateSignoutLabel();
@@ -1501,7 +1637,6 @@ function loginAsGuest() {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('visible');
 
-  // ★ 言語適用
   applyLanguage();
   updateAdminUI();
   updateSignoutLabel();
@@ -1587,7 +1722,7 @@ function updateUserBadge() {
     badge.textContent = `👑 ${state.user.username}@search.com${t('adminBadge')}`;
     badge.classList.add('admin');
   } else {
-     badge.textContent = `👤 ${state.user.username}@search.com`;
+    badge.textContent = `👤 ${state.user.username}@search.com`;
   }
 }
 
@@ -1604,8 +1739,8 @@ function updateAdminUI() {
 }
 
 function updateSignoutLabel() {
-  document.getElementById('signoutLabel').textContent =
-    state.isGuest ? t('loginScreen') : t('signout');
+  const el = document.getElementById('signoutLabel');
+  if (el) el.textContent = state.isGuest ? t('loginScreen') : t('signout');
 }
 
 /* ========================================================
@@ -1823,12 +1958,157 @@ function renameSession(id) {
 function renderChatLogUI() {
   const chatLog = document.getElementById('chatLog');
   chatLog.innerHTML = '';
-  state.chatHistory.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'message ' + (item.role === 'user' ? 'user-msg' : 'ai-msg');
-    div.textContent = item.text;
-    chatLog.appendChild(div);
+
+  state.chatHistory.forEach((item, index) => {
+    if (item.role === 'user') {
+      const div = document.createElement('div');
+      div.className = 'message user-msg';
+      div.textContent = item.text;
+      chatLog.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'message ai-msg';
+
+      // 生成中
+      if (item.isGenerating) {
+        div.textContent = item.text || t('generating');
+        chatLog.appendChild(div);
+        return;
+      }
+
+      // 要約がある場合 → 本文＋要約ブロック
+      if (item.summary) {
+        const articleId = `article-${index}`;
+        const summaryId = `summary-${index}`;
+
+        // 本文ブロック
+        const mainBox = document.createElement('div');
+        mainBox.id = articleId;
+        mainBox.className = 'ai-block';
+
+        const mainTop = document.createElement('div');
+        mainTop.className = 'ai-block-header';
+
+        const mainTitle = document.createElement('span');
+        mainTitle.className = 'ai-block-title';
+        mainTitle.textContent = t('bodyLabel');
+        mainTop.appendChild(mainTitle);
+
+        const mainBtns = document.createElement('div');
+        mainBtns.className = 'ai-block-btns';
+
+        const speakMain = document.createElement('button');
+        speakMain.className = 'speech-btn';
+        speakMain.textContent = t('speak');
+        speakMain.onclick = () => speakText(item.text, state.lang);
+
+        const stopMain = document.createElement('button');
+        stopMain.className = 'speech-btn stop-btn';
+        stopMain.textContent = t('stop');
+        stopMain.onclick = () => stopSpeech();
+
+        const goSummary = document.createElement('button');
+        goSummary.className = 'speech-btn';
+        goSummary.textContent = t('goSummary');
+        goSummary.onclick = () => {
+          const el = document.getElementById(summaryId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        mainBtns.append(speakMain, stopMain, goSummary);
+        mainTop.appendChild(mainBtns);
+
+        const mainBody = document.createElement('div');
+        mainBody.className = 'ai-block-body';
+        mainBody.textContent = item.text;
+
+        mainBox.append(mainTop, mainBody);
+
+        // 要約ブロック
+        const summaryBox = document.createElement('div');
+        summaryBox.id = summaryId;
+        summaryBox.className = 'ai-block summary-block';
+
+        const summaryTop = document.createElement('div');
+        summaryTop.className = 'ai-block-header';
+
+        const summaryTitle = document.createElement('span');
+        summaryTitle.className = 'ai-block-title';
+        summaryTitle.textContent = t('summaryLabel');
+        summaryTop.appendChild(summaryTitle);
+
+        const summaryBtns = document.createElement('div');
+        summaryBtns.className = 'ai-block-btns';
+
+        const speakSummary = document.createElement('button');
+        speakSummary.className = 'speech-btn';
+        speakSummary.textContent = t('speak');
+        speakSummary.onclick = () => speakText(item.summary, state.lang);
+
+        const stopSummary = document.createElement('button');
+        stopSummary.className = 'speech-btn stop-btn';
+        stopSummary.textContent = t('stop');
+        stopSummary.onclick = () => stopSpeech();
+
+        const goArticle = document.createElement('button');
+        goArticle.className = 'speech-btn';
+        goArticle.textContent = t('goArticle');
+        goArticle.onclick = () => {
+          const el = document.getElementById(articleId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        summaryBtns.append(speakSummary, stopSummary, goArticle);
+        summaryTop.appendChild(summaryBtns);
+
+        const summaryBody = document.createElement('div');
+        summaryBody.className = 'ai-block-body';
+        summaryBody.textContent = item.summary;
+
+        summaryBox.append(summaryTop, summaryBody);
+
+        div.append(mainBox, summaryBox);
+      } else {
+        // 要約なし → 本文だけ表示
+        const mainBox = document.createElement('div');
+        mainBox.className = 'ai-block';
+
+        const mainTop = document.createElement('div');
+        mainTop.className = 'ai-block-header';
+
+        const mainTitle = document.createElement('span');
+        mainTitle.className = 'ai-block-title';
+        mainTitle.textContent = t('bodyLabel');
+        mainTop.appendChild(mainTitle);
+
+        const mainBtns = document.createElement('div');
+        mainBtns.className = 'ai-block-btns';
+
+        const speakMain = document.createElement('button');
+        speakMain.className = 'speech-btn';
+        speakMain.textContent = t('speak');
+        speakMain.onclick = () => speakText(item.text, state.lang);
+
+        const stopMain = document.createElement('button');
+        stopMain.className = 'speech-btn stop-btn';
+        stopMain.textContent = t('stop');
+        stopMain.onclick = () => stopSpeech();
+
+        mainBtns.append(speakMain, stopMain);
+        mainTop.appendChild(mainBtns);
+
+        const mainBody = document.createElement('div');
+        mainBody.className = 'ai-block-body';
+        mainBody.textContent = item.text;
+
+        mainBox.append(mainTop, mainBody);
+        div.appendChild(mainBox);
+      }
+
+      chatLog.appendChild(div);
+    }
   });
+
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
@@ -1852,26 +2132,49 @@ async function sendMessage() {
   autoSaveCurrentSession(sessionId);
   input.value = '';
 
-  const placeholder = { role: 'ai', text: '⏳ ...' };
+  const placeholder = { role: 'ai', text: t('generating'), isGenerating: true };
   state.chatHistory.push(placeholder);
   renderChatLogUI();
 
   try {
+    // AIに「要約」「本文」形式で回答させるプロンプト
+    const structuredPrompt = `【重要指示】
+あなたは質問に対して、必ず次の形式で回答してください。
+
+【要約】
+（質問への回答を2〜4文で簡潔にまとめる。本文の内容を要約すること。本文の冒頭をそのままコピーしないこと）
+
+【本文】
+（質問への詳細な回答。理由・手順・例・注意点などを含めて、わかりやすく説明する）
+
+必ず「【要約】」「【本文】」の見出しを付けてください。
+
+【質問】
+${text}`;
+
     const res = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: text })
+      body: JSON.stringify({ prompt: structuredPrompt })
     });
+
     let reply = '';
     if (res.ok) {
       const data = await res.json();
       reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text || '（応答なし）';
     } else {
-      reply = 'Error: ' + res.status;
+      reply = 'エラー: サーバー応答 ' + res.status;
     }
-    placeholder.text = reply;
+
+    const parsed = parseAiResponse(reply);
+    placeholder.text = parsed.body;
+    placeholder.summary = parsed.summary;
+    delete placeholder.isGenerating;
+
   } catch (e) {
-    placeholder.text = 'Error: ' + e.message;
+    placeholder.text = '通信エラー: ' + e.message;
+    placeholder.summary = '';
+    delete placeholder.isGenerating;
   }
 
   autoSaveCurrentSession(sessionId);
@@ -2149,6 +2452,7 @@ function openFeatureModal() {
 
 function closeFeatureModal() {
   document.getElementById('featureModal').classList.remove('show');
+  stopSpeech();
 }
 
 function switchTab(e, tabId) {
@@ -2175,8 +2479,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   switchAuthTab('login');
-
-  // ★ 起動時に言語適用（翻訳されない問題を解決）
   applyLanguage();
 
   const rememberEl = document.getElementById('authRemember');
