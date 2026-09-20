@@ -538,19 +538,31 @@ main {
   width: 100%;
 }
 
-/* ★ AI回答ブロック（本文・要約） */
-.ai-block {
-  padding: 12px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.025), rgba(0,234,255,0.018));
-  border: 1px solid rgba(0,234,255,0.12);
+/* ============ AI回答ブロック（同じマス内で区切り） ============ */
+.ai-msg {
+  padding: 18px 20px;
 }
-.ai-block:last-child { margin-bottom: 0; }
 
+.ai-block {
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+  border: none;
+  padding-left: 14px;
+  border-left: 3px solid rgba(0,234,255,0.55);
+}
+
+/* 本文ブロック */
+.ai-block:not(.summary-block) {
+  border-left-color: rgba(0,234,255,0.55);
+}
+
+/* 要約ブロック：上に区切り線 */
 .ai-block.summary-block {
-  background: linear-gradient(145deg, rgba(155,92,255,0.055), rgba(0,234,255,0.025));
-  border-color: rgba(155,92,255,0.22);
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(155,92,255,0.45);
+  border-left: 3px solid rgba(155,92,255,0.65);
 }
 
 .ai-block-header {
@@ -558,20 +570,15 @@ main {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(0,234,255,0.10);
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.summary-block .ai-block-header {
-  border-bottom-color: rgba(155,92,255,0.20);
-}
-
 .ai-block-title {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: #76efff;
+  letter-spacing: 0.3px;
 }
 .summary-block .ai-block-title { color: #d0b8ff; }
 
@@ -585,21 +592,26 @@ main {
 .ai-block-body {
   white-space: pre-wrap;
   color: #d9e8fb;
-  line-height: 1.7;
+  line-height: 1.75;
   font-size: 0.95rem;
   word-break: break-word;
 }
+.summary-block .ai-block-body {
+  color: #e0d3ff;
+}
 
+/* 読み上げボタン */
 .speech-btn {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(0,234,255,0.24);
-  padding: 5px 10px;
-  border-radius: 7px;
-  font-size: 0.78rem;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 0.74rem;
   cursor: pointer;
   color: #cbeeff;
   transition: all 0.2s;
   font-family: inherit;
+  white-space: nowrap;
 }
 .speech-btn:hover {
   background: rgba(0,234,255,0.08);
@@ -854,11 +866,10 @@ textarea:focus {
     width: min(86vw, 300px);
     margin-left: 0;
     transform: translateX(0);
-    transition: transform 0.25s ease;
+       transition: transform 0.25s ease;
     z-index: 500;
   }
   #sidebar.collapsed {
-      #sidebar.collapsed {
     margin-left: 0;
     transform: translateX(-100%);
   }
@@ -1559,7 +1570,7 @@ async function handleAuthSubmit() {
     console.error(err);
     let msg = err.message || 'Error';
     if (/Invalid login credentials/i.test(msg)) msg = t('errLoginWrong');
-    else if (/User already registered/i.test(msg)) msg = t('errUserExists');
+     else if (/User already registered/i.test(msg)) msg = t('errUserExists');
     else if (/Password should be at least/i.test(msg)) msg = t('errPasswordRequired');
     else if (/Unable to validate email address/i.test(msg)) msg = t('errUserIdFormat');
     showAuthError(msg);
@@ -1976,12 +1987,12 @@ function renderChatLogUI() {
         return;
       }
 
-      // 要約がある場合 → 本文＋要約ブロック
+      // 要約がある場合 → 同じマス内に本文＋要約を区切って表示
       if (item.summary) {
         const articleId = `article-${index}`;
         const summaryId = `summary-${index}`;
 
-        // 本文ブロック
+        // ─── 本文ブロック ───
         const mainBox = document.createElement('div');
         mainBox.id = articleId;
         mainBox.className = 'ai-block';
@@ -2024,7 +2035,7 @@ function renderChatLogUI() {
 
         mainBox.append(mainTop, mainBody);
 
-        // 要約ブロック
+        // ─── 要約ブロック（同じマス内・区切り線あり） ───
         const summaryBox = document.createElement('div');
         summaryBox.id = summaryId;
         summaryBox.className = 'ai-block summary-block';
@@ -2067,9 +2078,11 @@ function renderChatLogUI() {
 
         summaryBox.append(summaryTop, summaryBody);
 
+        // 同じマス内に本文 → 要約 の順で追加
         div.append(mainBox, summaryBox);
+
       } else {
-        // 要約なし → 本文だけ表示
+        // 要約なし → 本文だけ
         const mainBox = document.createElement('div');
         mainBox.className = 'ai-block';
 
@@ -2137,7 +2150,6 @@ async function sendMessage() {
   renderChatLogUI();
 
   try {
-    // AIに「要約」「本文」形式で回答させるプロンプト
     const structuredPrompt = `【重要指示】
 あなたは質問に対して、必ず次の形式で回答してください。
 
