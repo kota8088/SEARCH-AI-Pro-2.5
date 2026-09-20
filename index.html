@@ -92,6 +92,7 @@ body::before {
   justify-content: center;
   gap: 6px;
   margin-bottom: 18px;
+  flex-wrap: wrap;
 }
 .auth-lang-switch button {
   padding: 5px 11px;
@@ -787,7 +788,6 @@ textarea:focus {
 
   header { padding: 8px 10px; flex-wrap: wrap; }
   header h1 { max-width: 40vw; font-size: 1rem; }
-
   .header-btns { flex-wrap: wrap; }
 
   .modal { padding: 8px; }
@@ -1078,44 +1078,31 @@ const state = {
 
 const TRANSLATIONS = {
   ja: {
-    login: 'ログイン',
-    signup: 'アカウント作成',
-    authSubLogin: 'ログイン',
-    authSubSignup: 'アカウント作成',
+    login: 'ログイン', signup: 'アカウント作成',
+    authSubLogin: 'ログイン', authSubSignup: 'アカウント作成',
     userIdPlaceholder: 'ユーザーID（半角英数字）',
     passwordPlaceholder: 'パスワード（6文字以上）',
-    remember: 'サインイン状態を維持する',
-    or: 'または',
+    remember: 'サインイン状態を維持する', or: 'または',
     guestBtn: '🚀 ログインせずに使用（ゲスト）',
     hintLogin: '💡 ユーザーIDとパスワードを入力してログイン',
     hintSignup: '💡 ユーザーID（半角英数字・3〜30文字）とパスワード（6文字以上）を設定',
-    history: '履歴',
-    chatHistory: '💬 会話履歴',
-    newChat: '＋ 新しいチャット',
-    feature: '⚡ 機能',
-    signout: 'サインアウト',
-    loginScreen: 'ログイン画面へ',
+    history: '履歴', chatHistory: '💬 会話履歴',
+    newChat: '＋ 新しいチャット', feature: '⚡ 機能',
+    signout: 'サインアウト', loginScreen: 'ログイン画面へ',
     promptPlaceholder: 'メッセージを入力... (Enter: 送信 / Shift+Enter: 改行)',
-    send: '送信',
-    memoBtn: '📝 メモ',
-    linkBtn: '🔗 リンク',
+    send: '送信', memoBtn: '📝 メモ', linkBtn: '🔗 リンク',
     memoEditTitle: '✍️ メモ入力・編集',
     memoTitlePlaceholder: 'タイトルを入力...',
     memoEditorPlaceholder: 'ここにメモを入力...',
-    memoSave: '💾 保存 / 上書き',
-    memoDl: '📥 TXT',
-    memoClear: '🗑️ クリア',
-    memoListTitle: '📚 保存したメモ',
-    noMemo: '保存されたメモはありません',
+    memoSave: '💾 保存 / 上書き', memoDl: '📥 TXT', memoClear: '🗑️ クリア',
+    memoListTitle: '📚 保存したメモ', noMemo: '保存されたメモはありません',
     linkNamePlaceholder: 'リンク名（例：Google）',
     linkUrlPlaceholder: 'URL（https://...）',
     linkAdd: '＋ 追加',
     noLinkAdmin: 'まだリンクが登録されていません',
     noLinkUser: 'リンクがありません',
-    delete: '削除',
-    loading: '読み込み中...',
-    guest: '👤 ゲストモード',
-    adminBadge: '（管理者）',
+    delete: '削除', loading: '読み込み中...',
+    guest: '👤 ゲストモード', adminBadge: '（管理者）',
     noHistory: '履歴がありません',
     confirmDeleteChat: 'このチャットを削除しますか？',
     confirmDeleteMemo: 'このメモを削除しますか？',
@@ -1127,31 +1114,23 @@ const TRANSLATIONS = {
     errPasswordRequired: 'パスワードは6文字以上で入力してください',
     errLoginWrong: 'ユーザーIDまたはパスワードが正しくありません',
     errUserExists: 'このユーザーIDは既に登録されています',
-    errSupabase: 'Supabase接続に失敗しました。/api/config.js の環境変数を確認してください',
+    errSupabase: 'Supabase接続に失敗しました。',
     errAccountFailed: 'アカウント作成に失敗しました',
     errLoginFailed: 'ログインに失敗しました',
     signupDone: 'アカウント作成完了。ログインしてください。',
-    pinSet: 'ピン留め',
-    pinUnset: 'ピン留め解除',
-    renameChat: '名前変更',
+    pinSet: 'ピン留め', pinUnset: 'ピン留め解除', renameChat: '名前変更',
     newChatName: '新しいチャット名を入力してください：',
-    newLinkName: '新しいリンク名：',
-    newLinkUrl: '新しいURL：',
+    newLinkName: '新しいリンク名：', newLinkUrl: '新しいURL：',
     memoBodyRequired: 'メモ本文を入力してください',
-    memoSaved: 'メモを保存しました',
-    noContent: '内容がありません',
+    memoSaved: 'メモを保存しました', noContent: '内容がありません',
     linkRequired: 'リンク名とURLを入力してください',
     invalidUrl: '正しいURLを入力してください',
     adminOnly: '管理者のみ追加できます',
     supabaseDisconnected: 'Supabase未接続',
-    addFailed: '追加に失敗しました: ',
-    updateFailed: '更新に失敗: ',
-    deleteFailed: '削除に失敗: ',
-    openLink: '🔗 開く',
-    edit: '✏️',
-    del: '🗑️'
+    addFailed: '追加に失敗しました: ', updateFailed: '更新に失敗: ',
+    deleteFailed: '削除に失敗: ', openLink: '🔗 開く',
+    edit: '✏️', del: '🗑️'
   },
-
   en: {
     login: 'Login', signup: 'Sign Up',
     authSubLogin: 'Login', authSubSignup: 'Create Account',
@@ -1159,7 +1138,7 @@ const TRANSLATIONS = {
     remember: 'Keep me signed in', or: 'or',
     guestBtn: '🚀 Continue as guest',
     hintLogin: '💡 Enter user ID and password',
-    hintSignup: '💡 Set user ID (3-30 chars) and password (6+)',
+    hintSignup: '💡 Set user ID (3-30) and password (6+)',
     history: 'History', chatHistory: '💬 Chat History',
     newChat: '＋ New Chat', feature: '⚡ Features',
     signout: 'Sign Out', loginScreen: 'Back to Login',
@@ -1193,10 +1172,9 @@ const TRANSLATIONS = {
     linkRequired: 'Please enter link name and URL', invalidUrl: 'Invalid URL',
     adminOnly: 'Admin only', supabaseDisconnected: 'Supabase not connected',
     addFailed: 'Failed to add: ', updateFailed: 'Failed to update: ',
-    deleteFailed: 'Failed to delete: ',
-    openLink: '🔗 Open', edit: '✏️', del: '🗑️'
+    deleteFailed: 'Failed to delete: ', openLink: '🔗 Open',
+    edit: '✏️', del: '🗑️'
   },
-
   zh: {
     login: '登录', signup: '注册',
     authSubLogin: '登录', authSubSignup: '创建账户',
@@ -1237,10 +1215,9 @@ const TRANSLATIONS = {
     linkRequired: '请输入链接名和URL', invalidUrl: 'URL格式错误',
     adminOnly: '仅管理员可添加', supabaseDisconnected: 'Supabase未连接',
     addFailed: '添加失败：', updateFailed: '更新失败：',
-    deleteFailed: '删除失败：',
-    openLink: '🔗 打开', edit: '✏️', del: '🗑️'
+    deleteFailed: '删除失败：', openLink: '🔗 打开',
+    edit: '✏️', del: '🗑️'
   },
-
   ko: {
     login: '로그인', signup: '회원가입',
     authSubLogin: '로그인', authSubSignup: '계정 만들기',
@@ -1281,8 +1258,8 @@ const TRANSLATIONS = {
     linkRequired: '링크 이름과 URL 입력', invalidUrl: 'URL 형식 오류',
     adminOnly: '관리자만 추가 가능', supabaseDisconnected: 'Supabase 미연결',
     addFailed: '추가 실패: ', updateFailed: '업데이트 실패: ',
-    deleteFailed: '삭제 실패: ',
-    openLink: '🔗 열기', edit: '✏️', del: '🗑️'
+    deleteFailed: '삭제 실패: ', openLink: '🔗 열기',
+    edit: '✏️', del: '🗑️'
   }
 };
 
@@ -1292,14 +1269,20 @@ function t(key) {
 }
 
 /* ========================================================
-   言語切替
+   言語切替（★ 強制リロード版）
    ======================================================== */
 
 function setLanguage(lang) {
   if (!TRANSLATIONS[lang]) return;
-  state.lang = lang;
+
+  // 同じ言語なら何もしない
+  if (state.lang === lang) return;
+
+  // 保存してからリロード
   localStorage.setItem('app_lang', lang);
-  applyLanguage();
+
+  // 強制リロード
+  location.reload();
 }
 
 function applyLanguage() {
@@ -1310,7 +1293,6 @@ function applyLanguage() {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
 
-  // 認証画面
   const el = id => document.getElementById(id);
   el('tabLogin').textContent = t('login');
   el('tabSignup').textContent = t('signup');
@@ -1329,19 +1311,14 @@ function applyLanguage() {
     el('authHint').textContent = t('hintSignup');
   }
 
-  // ヘッダー・サイドバー
   el('labelHistorySide').textContent = t('history');
   el('labelHistoryHeader').textContent = t('history');
   el('labelChatHistory').textContent = t('chatHistory');
   el('newChatBtn').textContent = t('newChat');
   el('featureBtn').textContent = t('feature');
   el('signoutLabel').textContent = state.isGuest ? t('loginScreen') : t('signout');
-
-  // チャット入力
   el('promptInput').placeholder = t('promptPlaceholder');
   el('sendBtn').textContent = t('send');
-
-  // モーダル
   el('tabMemoBtn').textContent = t('memoBtn');
   el('tabLinkBtn').textContent = t('linkBtn');
   el('memoEditTitle').textContent = t('memoEditTitle');
@@ -1368,10 +1345,8 @@ function applyLanguage() {
 
 function sanitizeHTML(str) {
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
 
@@ -1427,31 +1402,23 @@ function moveSessionToLocal() {
 }
 
 /* ========================================================
-   認証：タブ切替
+   認証
    ======================================================== */
 
 function switchAuthTab(mode) {
   state.authMode = mode;
   showAuthError('');
-
   document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
   document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-
   document.getElementById('authSub').textContent =
     mode === 'login' ? t('authSubLogin') : t('authSubSignup');
   document.getElementById('authHint').textContent =
     mode === 'login' ? t('hintLogin') : t('hintSignup');
-
   document.getElementById('authSubmitBtn').textContent =
     mode === 'login' ? t('login') : t('signup');
-
   const pw = document.getElementById('authPassword');
   pw.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
 }
-
-/* ========================================================
-   認証：送信
-   ======================================================== */
 
 async function handleAuthSubmit() {
   if (state.authBusy) return;
@@ -1464,7 +1431,6 @@ async function handleAuthSubmit() {
   if (!userId) { showAuthError(t('errUserIdRequired')); return; }
   if (!isValidUserId(userId)) { showAuthError(t('errUserIdFormat')); return; }
   if (!password || password.length < 6) { showAuthError(t('errPasswordRequired')); return; }
-
   if (!supabaseClient) { showAuthError(t('errSupabase')); return; }
 
   const email = userId + EMAIL_DOMAIN;
@@ -1473,13 +1439,10 @@ async function handleAuthSubmit() {
   try {
     if (state.authMode === 'signup') {
       const { data, error } = await supabaseClient.auth.signUp({
-        email, password,
-        options: { data: { user_id: userId } }
+        email, password, options: { data: { user_id: userId } }
       });
-
       if (error) throw error;
       if (!data.user) throw new Error(t('errAccountFailed'));
-
       if (data.session) {
         await handleAuthSuccess(data.user);
       } else {
@@ -1488,13 +1451,9 @@ async function handleAuthSubmit() {
         setAuthBusy(false);
       }
     } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email, password
-      });
-
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
       if (!data.user) throw new Error(t('errLoginFailed'));
-
       await handleAuthSuccess(data.user);
     }
   } catch (err) {
@@ -1504,15 +1463,10 @@ async function handleAuthSubmit() {
     else if (/User already registered/i.test(msg)) msg = t('errUserExists');
     else if (/Password should be at least/i.test(msg)) msg = t('errPasswordRequired');
     else if (/Unable to validate email address/i.test(msg)) msg = t('errUserIdFormat');
-
     showAuthError(msg);
     setAuthBusy(false);
   }
 }
-
-/* ========================================================
-   認証成功
-   ======================================================== */
 
 async function handleAuthSuccess(user) {
   const rememberEl = document.getElementById('authRemember');
@@ -1540,8 +1494,7 @@ async function handleAuthSuccess(user) {
   try {
     if (supabaseClient) {
       await supabaseClient.from('profiles')
-        .update({ is_admin: state.isAdmin })
-        .eq('id', user.id);
+        .update({ is_admin: state.isAdmin }).eq('id', user.id);
     }
   } catch (e) { console.warn(e); }
 
@@ -1624,9 +1577,7 @@ async function handleSignOut() {
   if (!confirm(msg)) return;
 
   try {
-    if (supabaseClient && !state.isGuest) {
-      await supabaseClient.auth.signOut();
-    }
+    if (supabaseClient && !state.isGuest) await supabaseClient.auth.signOut();
   } catch (e) { console.warn(e); }
 
   const key = getSupabaseStorageKey();
@@ -1794,7 +1745,6 @@ function renderSidebarHistory() {
   const container = document.getElementById('historyList');
   const sessions = getSavedSessions();
   sessions.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
   container.innerHTML = '';
 
   if (sessions.length === 0) {
@@ -1881,6 +1831,14 @@ function togglePinSession(id) {
   s.pinned = !s.pinned;
   saveSessions(sessions);
   syncSessionToCloud(s);
+  renderSidebarHistory
+  function togglePinSession(id) {
+  const sessions = getSavedSessions();
+  const s = sessions.find(s => s.id === id);
+  if (!s) return;
+  s.pinned = !s.pinned;
+  saveSessions(sessions);
+  syncSessionToCloud(s);
   renderSidebarHistory();
 }
 
@@ -1934,7 +1892,7 @@ async function sendMessage() {
   autoSaveCurrentSession(sessionId);
   input.value = '';
 
-  const placeholder = { role: 'ai', text: '⏳ 生成中...' };
+  const placeholder = { role: 'ai', text: '⏳ ...' };
   state.chatHistory.push(placeholder);
   renderChatLogUI();
 
@@ -1949,11 +1907,11 @@ async function sendMessage() {
       const data = await res.json();
       reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text || '（応答なし）';
     } else {
-      reply = 'エラー: サーバー応答 ' + res.status;
+      reply = 'Error: ' + res.status;
     }
     placeholder.text = reply;
   } catch (e) {
-    placeholder.text = '通信エラー: ' + e.message;
+    placeholder.text = 'Error: ' + e.message;
   }
 
   autoSaveCurrentSession(sessionId);
@@ -1963,7 +1921,7 @@ async function sendMessage() {
 function autoSaveCurrentSession(sessionId) {
   let sessions = getSavedSessions();
   let session = sessions.find(s => s.id === sessionId);
-  const firstUserMsg = state.chatHistory.find(m => m.role === 'user')?.text || '新しい会話';
+  const firstUserMsg = state.chatHistory.find(m => m.role === 'user')?.text || 'New chat';
   const title = firstUserMsg.length > 20 ? firstUserMsg.slice(0, 20) + '...' : firstUserMsg;
 
   if (session) {
@@ -2256,8 +2214,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   switchAuthTab('login');
-
-  // 言語設定を復元
   applyLanguage();
 
   const rememberEl = document.getElementById('authRemember');
