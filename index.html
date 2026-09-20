@@ -166,7 +166,6 @@ body::before {
 }
 .auth-input::placeholder { color: #6f87a4; }
 
-/* サインイン状態維持チェックボックス */
 .auth-remember {
   display: flex;
   align-items: center;
@@ -184,9 +183,7 @@ body::before {
   cursor: pointer;
   flex-shrink: 0;
 }
-.auth-remember:hover {
-  color: #d6e7ff;
-}
+.auth-remember:hover { color: #d6e7ff; }
 
 .auth-btn {
   padding: 13px;
@@ -322,12 +319,10 @@ body::before {
 
 .history-list::-webkit-scrollbar,
 main::-webkit-scrollbar,
-.saved-list::-webkit-scrollbar,
 .link-list::-webkit-scrollbar { width: 7px; }
 
 .history-list::-webkit-scrollbar-thumb,
 main::-webkit-scrollbar-thumb,
-.saved-list::-webkit-scrollbar-thumb,
 .link-list::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, rgba(0,234,255,0.30), rgba(155,92,255,0.30));
   border-radius: 10px;
@@ -410,9 +405,7 @@ header {
   color: #ffffff;
 }
 
-#historyHeaderBtn {
-  display: none;
-}
+#historyHeaderBtn { display: none; }
 
 header h1 {
   font-size: 1.1rem; font-weight: 800; color: #ffffff;
@@ -562,11 +555,19 @@ textarea:focus {
 }
 .close-btn:hover { color: #ffffff; }
 
+/* ★ タブバーのスクロールバーを非表示 */
 .tab-bar {
   display: flex; gap: 8px;
   border-bottom: 1px solid rgba(0,234,255,0.12);
   margin-bottom: 16px; padding-right: 45px;
   flex-shrink: 0; overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tab-bar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .tab-btn {
@@ -598,12 +599,20 @@ textarea:focus {
   min-height: 0; overflow: hidden;
 }
 
+/* ★ メモパネル（左右両方）のスクロールバーを非表示 */
 .memo-panel {
   display: flex; flex-direction: column; gap: 10px;
   border: 1px solid rgba(0,234,255,0.14);
   padding: 12px; border-radius: 10px;
   background: rgba(255,255,255,0.025);
   min-height: 0; overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.memo-panel::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .memo-panel-title {
@@ -621,6 +630,7 @@ textarea:focus {
   font-family: inherit;
 }
 
+/* ★ メモ入力欄のスクロールバーを非表示 */
 .memo-editor {
   width: 100%; flex: 1; min-height: 140px;
   padding: 10px; border-radius: 8px;
@@ -630,11 +640,26 @@ textarea:focus {
   color: #eef7ff;
   border: 1px solid rgba(0,234,255,0.18);
   font-family: inherit;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.memo-editor::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
+/* ★ 保存したメモ一覧のスクロールバーを非表示 */
 .saved-list {
   display: flex; flex-direction: column; gap: 8px;
   overflow-y: auto; flex: 1; min-height: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.saved-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .saved-item {
@@ -677,9 +702,17 @@ textarea:focus {
 }
 .link-form input::placeholder { color: #6f87a4; }
 
+/* ★ リンク一覧のスクロールバーも非表示 */
 .link-list {
   display: flex; flex-direction: column; gap: 8px;
   overflow-y: auto; flex: 1; min-height: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.link-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .link-item {
@@ -706,7 +739,6 @@ textarea:focus {
 .admin-only { display: none; }
 .admin-only.show { display: flex !important; }
 
-/* レスポンシブ */
 @media (max-width: 780px) {
   #sidebar {
     position: fixed;
@@ -806,7 +838,6 @@ textarea:focus {
         minlength="6"
       >
 
-      <!-- ★サインイン状態を維持する チェックボックス -->
       <label class="auth-remember">
         <input type="checkbox" id="authRemember" checked>
         <span>サインイン状態を維持する</span>
@@ -1024,6 +1055,40 @@ function setAuthBusy(busy) {
 }
 
 /* ========================================================
+   Supabase セッション保存先を移動
+   ======================================================== */
+
+function getSupabaseStorageKey() {
+  try {
+    const url = new URL(SUPABASE_URL);
+    const ref = url.hostname.split('.')[0];
+    return `sb-${ref}-auth-token`;
+  } catch (e) {
+    return null;
+  }
+}
+
+function moveSessionToTemp() {
+  const key = getSupabaseStorageKey();
+  if (!key) return;
+  const value = localStorage.getItem(key);
+  if (value) {
+    sessionStorage.setItem(key, value);
+    localStorage.removeItem(key);
+  }
+}
+
+function moveSessionToLocal() {
+  const key = getSupabaseStorageKey();
+  if (!key) return;
+  const value = sessionStorage.getItem(key);
+  if (value) {
+    localStorage.setItem(key, value);
+    sessionStorage.removeItem(key);
+  }
+}
+
+/* ========================================================
    認証：タブ切替
    ======================================================== */
 
@@ -1144,8 +1209,11 @@ async function handleAuthSuccess(user) {
 
   if (!remember) {
     sessionStorage.setItem('no_persist', '1');
+    // Supabase のセッションを一時保存に移動
+    moveSessionToTemp();
   } else {
     sessionStorage.removeItem('no_persist');
+    moveSessionToLocal();
   }
 
   state.user = user;
@@ -1261,6 +1329,14 @@ async function handleSignOut() {
     console.warn('signOut error:', e);
   }
 
+  // ★ セッションストレージもクリア
+  const key = getSupabaseStorageKey();
+  if (key) {
+    sessionStorage.removeItem(key);
+    localStorage.removeItem(key);
+  }
+  sessionStorage.removeItem('no_persist');
+
   state.user = null;
   state.isGuest = true;
   state.isAdmin = false;
@@ -1324,7 +1400,6 @@ function updateSignoutLabel() {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar) return;
-
   sidebar.classList.toggle('collapsed');
   forceUpdateSidebarButtons();
 }
