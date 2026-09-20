@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEARCH AI Pro2.0</title>
+<title>SEARCH-AI Pro2.5</title>
 
 <script src="/api/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -44,9 +44,7 @@ body::before {
   opacity: 0.4;
 }
 
-/* =====================================================
-   認証画面
-   ===================================================== */
+/* ============ 認証画面 ============ */
 #authScreen {
   position: fixed; inset: 0;
   display: flex; justify-content: center; align-items: center;
@@ -223,9 +221,8 @@ body::before {
   content: ""; flex: 1; height: 1px;
   background: rgba(0,234,255,0.12);
 }
-  /* =====================================================
-   アプリ本体
-   ===================================================== */
+
+/* ============ アプリ本体 ============ */
 #appScreen { display: none; width: 100%; height: 100%; }
 #appScreen.visible { display: flex; }
 
@@ -382,11 +379,22 @@ header {
   cursor: pointer; font-size: 0.86rem; font-weight: 700;
   transition: all 0.2s; white-space: nowrap;
   font-family: inherit;
+  align-items: center;
+  justify-content: center;
 }
 .toggle-sidebar-btn:hover {
   background: rgba(0,234,255,0.09);
   border-color: rgba(0,234,255,0.75);
   color: #ffffff;
+}
+
+/* ヘッダー内の履歴ボタンは、デフォルトで非表示 */
+#historyHeaderBtn {
+  display: none;
+}
+/* サイドバーが閉じている時だけ表示 */
+#sidebar.collapsed ~ .main-wrapper #historyHeaderBtn {
+  display: inline-flex !important;
 }
 
 header h1 {
@@ -507,9 +515,8 @@ textarea:focus {
   font-family: inherit;
 }
 .send-btn:hover { transform: translateY(-1px); }
-  /* =====================================================
-   モーダル
-   ===================================================== */
+
+/* ============ モーダル ============ */
 .modal {
   display: none; position: fixed; inset: 0;
   background: rgba(1,4,15,0.76);
@@ -567,7 +574,6 @@ textarea:focus {
 }
 .tab-content.active { display: flex; }
 
-/* メモ */
 .memo-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -633,7 +639,6 @@ textarea:focus {
 
 .memo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* リンク */
 .link-panel { display: flex; flex-direction: column; gap: 14px; min-height: 0; flex: 1; }
 
 .link-form {
@@ -681,7 +686,6 @@ textarea:focus {
 }
 .link-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
-/* 管理者専用フォーム（デフォルト非表示 → JSで show を付ける） */
 .admin-only { display: none; }
 .admin-only.show { display: flex !important; }
 
@@ -701,6 +705,7 @@ textarea:focus {
     transform: translateX(-100%);
   }
 
+  /* モバイルではヘッダーボタンの表示制御はJSに任せる */
   header { padding: 8px 10px; }
   header h1 { max-width: 40vw; font-size: 1rem; }
 
@@ -749,13 +754,12 @@ textarea:focus {
 }
 </style>
 </head>
-
-<body>
-
-<!-- 認証画面 -->
+<!-- =====================================================
+     認証画面
+     ===================================================== -->
 <div id="authScreen">
   <div class="auth-box">
-    <div class="auth-logo">🔎 SEARCH AI Pro2.0</div>
+    <div class="auth-logo">🔎 SEARCH-AI Pro2.5</div>
     <div class="auth-sub" id="authSub">ログインまたはアカウント作成</div>
 
     <div class="auth-tabs">
@@ -804,9 +808,12 @@ textarea:focus {
 </div>
 
 
-<!-- アプリ本体 -->
+<!-- =====================================================
+     アプリ本体
+     ===================================================== -->
 <div id="appScreen">
 
+  <!-- サイドバー -->
   <div id="sidebar" class="collapsed">
     <div class="sidebar-header">
       <button class="toggle-sidebar-btn" onclick="toggleSidebar()" id="sidebarToggleBtn">
@@ -825,10 +832,20 @@ textarea:focus {
   </div>
 
 
+  <!-- メイン -->
   <div class="main-wrapper">
     <header>
       <div class="header-left">
-        <h1>SEARCH AI Pro2.0</h1>
+        <!-- 履歴を開くボタン（サイドバーが閉じている時だけ表示・JSで制御） -->
+        <button
+          id="historyHeaderBtn"
+          class="toggle-sidebar-btn"
+          onclick="toggleSidebar()"
+          aria-label="履歴を開く"
+          title="履歴を開く"
+        >⇒ 履歴</button>
+
+        <h1>SEARCH-AI Pro2.5</h1>
       </div>
 
       <div class="header-btns">
@@ -854,7 +871,9 @@ textarea:focus {
 </div>
 
 
-<!-- 機能モーダル -->
+<!-- =====================================================
+     機能モーダル
+     ===================================================== -->
 <div class="modal" id="featureModal">
   <div class="modal-content">
     <button class="close-btn" onclick="closeFeatureModal()">&times;</button>
@@ -914,7 +933,7 @@ textarea:focus {
 
   </div>
 </div>
-<script>
+  <script>
 /* ========================================================
    設定・初期化
    ======================================================== */
@@ -1140,6 +1159,7 @@ async function handleAuthSuccess(user) {
 
   await renderLinkList();
 
+  // サイドバーを開いてボタン表示を更新
   document.getElementById('sidebar').classList.remove('collapsed');
   updateSidebarToggleLabel();
 
@@ -1267,17 +1287,46 @@ function updateSignoutLabel() {
 }
 
 /* ========================================================
-   サイドバー
+   サイドバー（確実に開閉できる版）
    ======================================================== */
 
 function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('collapsed');
-  updateSidebarToggleLabel();
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+
+  sidebar.classList.toggle('collapsed');
+
+  // classList の変更を待たず、すぐに表示を更新
+  forceUpdateSidebarButtons();
 }
 
 function updateSidebarToggleLabel() {
-  const isClosed = document.getElementById('sidebar').classList.contains('collapsed');
-  document.getElementById('sidebarToggleBtn').textContent = isClosed ? '⇒ 履歴' : '⇐ 履歴';
+  forceUpdateSidebarButtons();
+}
+
+function forceUpdateSidebarButtons() {
+  const sidebar = document.getElementById('sidebar');
+  const sidebarBtn = document.getElementById('sidebarToggleBtn');
+  const headerBtn = document.getElementById('historyHeaderBtn');
+
+  if (!sidebar) return;
+
+  const isClosed = sidebar.classList.contains('collapsed');
+
+  // サイドバー内のボタン
+  if (sidebarBtn) {
+    sidebarBtn.textContent = isClosed ? '⇒ 履歴' : '⇐ 履歴';
+  }
+
+  // ヘッダー内のボタン
+  if (headerBtn) {
+    if (isClosed) {
+      headerBtn.style.display = 'inline-flex';
+      headerBtn.textContent = '⇒ 履歴';
+    } else {
+      headerBtn.style.display = 'none';
+    }
+  }
 }
 
 /* ========================================================
@@ -1892,10 +1941,7 @@ async function deleteLinkItem(id) {
 
 function openFeatureModal() {
   document.getElementById('featureModal').classList.add('show');
-
-  // モーダルを開くたびに管理者UIを更新
   updateAdminUI();
-
   renderMemoList();
   renderLinkList();
 }
@@ -1913,7 +1959,6 @@ function switchTab(e, tabId) {
   }
   document.getElementById(tabId).classList.add('active');
 
-  // タブ切替時にも管理者UIを更新
   updateAdminUI();
 
   if (tabId === 'memoTab') renderMemoList();
@@ -1939,15 +1984,23 @@ document.addEventListener('DOMContentLoaded', () => {
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data?.session?.user) {
         handleAuthSuccess(data.session.user);
+      } else {
+        forceUpdateSidebarButtons();
       }
     });
+  } else {
+    forceUpdateSidebarButtons();
   }
 
   document.getElementById('featureModal').addEventListener('click', (e) => {
     if (e.target.id === 'featureModal') closeFeatureModal();
   });
+
+  // 初期状態の反映
+  forceUpdateSidebarButtons();
 });
 </script>
 
 </body>
 </html>
+<body>
