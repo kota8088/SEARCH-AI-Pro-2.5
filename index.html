@@ -166,6 +166,28 @@ body::before {
 }
 .auth-input::placeholder { color: #6f87a4; }
 
+/* サインイン状態維持チェックボックス */
+.auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  color: #a5c0dd;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+}
+.auth-remember input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--neon-cyan);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.auth-remember:hover {
+  color: #d6e7ff;
+}
+
 .auth-btn {
   padding: 13px;
   border-radius: 10px;
@@ -388,13 +410,8 @@ header {
   color: #ffffff;
 }
 
-/* ヘッダー内の履歴ボタンは、デフォルトで非表示 */
 #historyHeaderBtn {
   display: none;
-}
-/* サイドバーが閉じている時だけ表示 */
-#sidebar.collapsed ~ .main-wrapper #historyHeaderBtn {
-  display: inline-flex !important;
 }
 
 header h1 {
@@ -705,7 +722,6 @@ textarea:focus {
     transform: translateX(-100%);
   }
 
-  /* モバイルではヘッダーボタンの表示制御はJSに任せる */
   header { padding: 8px 10px; }
   header h1 { max-width: 40vw; font-size: 1rem; }
 
@@ -754,7 +770,9 @@ textarea:focus {
 }
 </style>
 </head>
-<!-- =====================================================
+
+<body>
+  <!-- =====================================================
      認証画面
      ===================================================== -->
 <div id="authScreen">
@@ -788,6 +806,12 @@ textarea:focus {
         minlength="6"
       >
 
+      <!-- ★サインイン状態を維持する チェックボックス -->
+      <label class="auth-remember">
+        <input type="checkbox" id="authRemember" checked>
+        <span>サインイン状態を維持する</span>
+      </label>
+
       <button class="auth-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">
         ログイン
       </button>
@@ -813,7 +837,6 @@ textarea:focus {
      ===================================================== -->
 <div id="appScreen">
 
-  <!-- サイドバー -->
   <div id="sidebar" class="collapsed">
     <div class="sidebar-header">
       <button class="toggle-sidebar-btn" onclick="toggleSidebar()" id="sidebarToggleBtn">
@@ -832,11 +855,9 @@ textarea:focus {
   </div>
 
 
-  <!-- メイン -->
   <div class="main-wrapper">
     <header>
       <div class="header-left">
-        <!-- 履歴を開くボタン（サイドバーが閉じている時だけ表示・JSで制御） -->
         <button
           id="historyHeaderBtn"
           class="toggle-sidebar-btn"
@@ -933,7 +954,7 @@ textarea:focus {
 
   </div>
 </div>
-  <script>
+<script>
 /* ========================================================
    設定・初期化
    ======================================================== */
@@ -1116,6 +1137,17 @@ async function handleAuthSubmit() {
    ======================================================== */
 
 async function handleAuthSuccess(user) {
+  // ★「サインイン状態を維持」設定を保存
+  const rememberEl = document.getElementById('authRemember');
+  const remember = rememberEl ? rememberEl.checked : true;
+  localStorage.setItem('auth_remember', remember ? 'true' : 'false');
+
+  if (!remember) {
+    sessionStorage.setItem('no_persist', '1');
+  } else {
+    sessionStorage.removeItem('no_persist');
+  }
+
   state.user = user;
   state.isGuest = false;
 
@@ -1159,7 +1191,6 @@ async function handleAuthSuccess(user) {
 
   await renderLinkList();
 
-  // サイドバーを開いてボタン表示を更新
   document.getElementById('sidebar').classList.remove('collapsed');
   updateSidebarToggleLabel();
 
@@ -1287,7 +1318,7 @@ function updateSignoutLabel() {
 }
 
 /* ========================================================
-   サイドバー（確実に開閉できる版）
+   サイドバー
    ======================================================== */
 
 function toggleSidebar() {
@@ -1295,8 +1326,6 @@ function toggleSidebar() {
   if (!sidebar) return;
 
   sidebar.classList.toggle('collapsed');
-
-  // classList の変更を待たず、すぐに表示を更新
   forceUpdateSidebarButtons();
 }
 
@@ -1313,12 +1342,10 @@ function forceUpdateSidebarButtons() {
 
   const isClosed = sidebar.classList.contains('collapsed');
 
-  // サイドバー内のボタン
   if (sidebarBtn) {
     sidebarBtn.textContent = isClosed ? '⇒ 履歴' : '⇐ 履歴';
   }
 
-  // ヘッダー内のボタン
   if (headerBtn) {
     if (isClosed) {
       headerBtn.style.display = 'inline-flex';
@@ -1980,10 +2007,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   switchAuthTab('login');
 
+  // ★「サインイン状態を維持」設定を復元
+  const rememberEl = document.getElementById('authRemember');
+  if (rememberEl) {
+    const savedRemember = localStorage.getItem('auth_remember');
+    rememberEl.checked = savedRemember !== 'false';
+  }
+
+  // ★セッション復元（記憶設定に応じて判定）
   if (supabaseClient) {
     supabaseClient.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) {
+      const noPersist = sessionStorage.getItem('no_persist');
+
+      if (data?.session?.user && noPersist !== '1') {
         handleAuthSuccess(data.session.user);
+      } else if (data?.session?.user && noPersist === '1') {
+        // 「記憶しない」設定 → サインアウト
+        supabaseClient.auth.signOut().then(() => {
+          forceUpdateSidebarButtons();
+        });
       } else {
         forceUpdateSidebarButtons();
       }
@@ -1996,11 +2038,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'featureModal') closeFeatureModal();
   });
 
-  // 初期状態の反映
   forceUpdateSidebarButtons();
 });
 </script>
 
 </body>
 </html>
-<body>
