@@ -86,7 +86,6 @@ body::before {
   margin-bottom: 22px;
 }
 
-/* 認証画面の言語切替 */
 .auth-lang-switch {
   display: flex;
   justify-content: center;
@@ -443,7 +442,6 @@ header h1 {
   flex-wrap: wrap;
 }
 
-/* ★ アプリヘッダーの言語切替 */
 .lang-switch {
   display: flex;
   gap: 3px;
@@ -846,7 +844,6 @@ textarea:focus {
     <div class="auth-logo" id="authLogo">🔎 SEARCH-AI Pro2.5</div>
     <div class="auth-sub" id="authSub">ログインまたはアカウント作成</div>
 
-    <!-- ★ 認証画面の言語切替 -->
     <div class="auth-lang-switch">
       <button data-lang="ja" onclick="setLanguage('ja')">日本語</button>
       <button data-lang="en" onclick="setLanguage('en')">English</button>
@@ -944,7 +941,6 @@ textarea:focus {
 
       <div class="header-btns">
 
-        <!-- ★ アプリヘッダーの言語切替 -->
         <div class="lang-switch">
           <button data-lang="ja" onclick="setLanguage('ja')">JA</button>
           <button data-lang="en" onclick="setLanguage('en')">EN</button>
@@ -1036,6 +1032,8 @@ textarea:focus {
 
   </div>
 </div>
+
+
 <script>
 /* ========================================================
    設定・初期化
@@ -1269,19 +1267,13 @@ function t(key) {
 }
 
 /* ========================================================
-   言語切替（★ 強制リロード版）
+   言語切替（強制リロード版）
    ======================================================== */
 
 function setLanguage(lang) {
   if (!TRANSLATIONS[lang]) return;
-
-  // 同じ言語なら何もしない
   if (state.lang === lang) return;
-
-  // 保存してからリロード
   localStorage.setItem('app_lang', lang);
-
-  // 強制リロード
   location.reload();
 }
 
@@ -1370,7 +1362,7 @@ function setAuthBusy(busy) {
 }
 
 /* ========================================================
-   Supabase セッション保存先を移動
+   Supabase セッション保存先
    ======================================================== */
 
 function getSupabaseStorageKey() {
@@ -1825,14 +1817,6 @@ function deleteSession(id) {
 }
 
 function togglePinSession(id) {
-  const sessions = getSavedSessions();
-  const s = sessions.find(s => s.id === id);
-  if (!s) return;
-  s.pinned = !s.pinned;
-  saveSessions(sessions);
-  syncSessionToCloud(s);
-  renderSidebarHistory
-  function togglePinSession(id) {
   const sessions = getSavedSessions();
   const s = sessions.find(s => s.id === id);
   if (!s) return;
