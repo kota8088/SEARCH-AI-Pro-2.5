@@ -427,6 +427,7 @@ header {
   color: #ffffff;
 }
 
+/* ヘッダーの履歴ボタン：PCはJS制御、スマホは常時表示 */
 #historyHeaderBtn { display: none; }
 
 header h1 {
@@ -536,13 +537,10 @@ main {
   border: 1px solid rgba(155,92,255,0.22);
   box-shadow: 0 0 16px rgba(155,92,255,0.07);
   width: 100%;
-}
-
-/* ============ AI回答ブロック（同じマス内で区切り） ============ */
-.ai-msg {
   padding: 18px 20px;
 }
 
+/* ============ AI回答ブロック ============ */
 .ai-block {
   padding: 0;
   margin-bottom: 0;
@@ -552,12 +550,10 @@ main {
   border-left: 3px solid rgba(0,234,255,0.55);
 }
 
-/* 本文ブロック */
 .ai-block:not(.summary-block) {
   border-left-color: rgba(0,234,255,0.55);
 }
 
-/* 要約ブロック：上に区切り線 */
 .ai-block.summary-block {
   margin-top: 18px;
   padding-top: 18px;
@@ -600,7 +596,6 @@ main {
   color: #e0d3ff;
 }
 
-/* 読み上げボタン */
 .speech-btn {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(0,234,255,0.24);
@@ -855,28 +850,77 @@ textarea:focus {
 .admin-only { display: none; }
 .admin-only.show { display: flex !important; }
 
+/* ============ スマホ対応：履歴ボタン確実表示 ============ */
 @media (max-width: 900px) {
   .lang-switch button { padding: 4px 7px; font-size: 0.7rem; }
 }
 
 @media (max-width: 780px) {
+  /* サイドバー：画面外に隠す */
   #sidebar {
     position: fixed;
     left: 0; top: 0; bottom: 0;
     width: min(86vw, 300px);
     margin-left: 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 1500;
+  }
+  #sidebar:not(.collapsed) {
     transform: translateX(0);
-       transition: transform 0.25s ease;
-    z-index: 500;
   }
   #sidebar.collapsed {
     margin-left: 0;
     transform: translateX(-100%);
   }
 
-  header { padding: 8px 10px; flex-wrap: wrap; }
-  header h1 { max-width: 40vw; font-size: 1rem; }
-  .header-btns { flex-wrap: wrap; }
+  /* ヘッダー */
+  header {
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .header-left {
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* ★ スマホでは履歴ボタンを常に表示 */
+  #historyHeaderBtn {
+    display: inline-flex !important;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    min-width: 44px;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    max-width: 30vw;
+    font-size: 0.95rem;
+    flex-shrink: 1;
+  }
+
+  .header-btns {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* モバイルではボタンを小さく */
+  .header-btns .btn {
+    padding: 7px 9px;
+    font-size: 0.78rem;
+    min-height: 40px;
+  }
+
+  .header-btns .lang-switch {
+    display: none; /* スマホではヘッダーの言語切替を非表示（画面狭い） */
+  }
 
   .modal { padding: 8px; }
   .modal-content {
@@ -916,7 +960,22 @@ textarea:focus {
 
 @media (max-width: 480px) {
   header { padding: 6px 7px; }
-  header h1 { max-width: 34vw; font-size: 0.9rem; }
+
+  #historyHeaderBtn {
+    padding: 6px 9px;
+    font-size: 0.82rem;
+    min-width: 40px;
+    min-height: 36px;
+  }
+
+  header h1 { max-width: 28vw; font-size: 0.85rem; }
+
+  .header-btns .btn {
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    min-height: 36px;
+  }
+
   .btn { padding: 6px 9px; font-size: 0.78rem; }
   .auth-box { padding: 22px 16px; }
   .auth-logo { font-size: 1.35rem; }
@@ -924,10 +983,7 @@ textarea:focus {
 }
 </style>
 </head>
-
-<body>
-
-<!-- =====================================================
+  <!-- =====================================================
      認証画面
      ===================================================== -->
 <div id="authScreen">
@@ -986,7 +1042,7 @@ textarea:focus {
   <div id="sidebar" class="collapsed">
     <div class="sidebar-header">
       <button class="toggle-sidebar-btn" onclick="toggleSidebar()" id="sidebarToggleBtn">
-        ⇒ <span id="labelHistorySide">履歴</span>
+        ⇐ <span id="labelHistorySide">履歴</span>
       </button>
       <h3 id="labelChatHistory">💬 会話履歴</h3>
     </div>
@@ -1570,7 +1626,7 @@ async function handleAuthSubmit() {
     console.error(err);
     let msg = err.message || 'Error';
     if (/Invalid login credentials/i.test(msg)) msg = t('errLoginWrong');
-     else if (/User already registered/i.test(msg)) msg = t('errUserExists');
+    else if (/User already registered/i.test(msg)) msg = t('errUserExists');
     else if (/Password should be at least/i.test(msg)) msg = t('errPasswordRequired');
     else if (/Unable to validate email address/i.test(msg)) msg = t('errUserIdFormat');
     showAuthError(msg);
@@ -1755,7 +1811,7 @@ function updateSignoutLabel() {
 }
 
 /* ========================================================
-   サイドバー
+   サイドバー（モバイル完全対応）
    ======================================================== */
 
 function toggleSidebar() {
@@ -1777,15 +1833,27 @@ function forceUpdateSidebarButtons() {
 
   const isClosed = sidebar.classList.contains('collapsed');
   const label = t('history');
+  const isMobile = window.innerWidth <= 780;
 
-  if (sidebarBtn) sidebarBtn.innerHTML = `${isClosed ? '⇒' : '⇐'} <span>${label}</span>`;
+  // サイドバー内のボタン
+  if (sidebarBtn) {
+    sidebarBtn.innerHTML = `⇐ <span>${label}</span>`;
+  }
+
+  // ヘッダーのボタン
   if (headerBtn) {
-    if (isClosed) {
+    if (isMobile) {
+      // ★ モバイルでは常に表示
       headerBtn.style.display = 'inline-flex';
-      headerBtn.innerHTML = `⇒ <span>${label}</span>`;
     } else {
-      headerBtn.style.display = 'none';
+      // PCではサイドバーが閉じている時だけ表示
+      if (isClosed) {
+        headerBtn.style.display = 'inline-flex';
+      } else {
+        headerBtn.style.display = 'none';
+      }
     }
+    headerBtn.innerHTML = `⇒ <span>${label}</span>`;
   }
 }
 
@@ -1980,19 +2048,17 @@ function renderChatLogUI() {
       const div = document.createElement('div');
       div.className = 'message ai-msg';
 
-      // 生成中
       if (item.isGenerating) {
         div.textContent = item.text || t('generating');
         chatLog.appendChild(div);
         return;
       }
 
-      // 要約がある場合 → 同じマス内に本文＋要約を区切って表示
       if (item.summary) {
         const articleId = `article-${index}`;
         const summaryId = `summary-${index}`;
 
-        // ─── 本文ブロック ───
+        // 本文ブロック
         const mainBox = document.createElement('div');
         mainBox.id = articleId;
         mainBox.className = 'ai-block';
@@ -2022,8 +2088,12 @@ function renderChatLogUI() {
         goSummary.className = 'speech-btn';
         goSummary.textContent = t('goSummary');
         goSummary.onclick = () => {
-          const el = document.getElementById(summaryId);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const mainEl = document.getElementById('chatLog');
+          const target = document.getElementById(summaryId);
+          if (mainEl && target) {
+            const offset = target.offsetTop - mainEl.offsetTop - 20;
+            mainEl.scrollTo({ top: offset, behavior: 'smooth' });
+          }
         };
 
         mainBtns.append(speakMain, stopMain, goSummary);
@@ -2035,7 +2105,7 @@ function renderChatLogUI() {
 
         mainBox.append(mainTop, mainBody);
 
-        // ─── 要約ブロック（同じマス内・区切り線あり） ───
+        // 要約ブロック
         const summaryBox = document.createElement('div');
         summaryBox.id = summaryId;
         summaryBox.className = 'ai-block summary-block';
@@ -2065,8 +2135,12 @@ function renderChatLogUI() {
         goArticle.className = 'speech-btn';
         goArticle.textContent = t('goArticle');
         goArticle.onclick = () => {
-          const el = document.getElementById(articleId);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const mainEl = document.getElementById('chatLog');
+          const target = document.getElementById(articleId);
+          if (mainEl && target) {
+            const offset = target.offsetTop - mainEl.offsetTop - 20;
+            mainEl.scrollTo({ top: offset, behavior: 'smooth' });
+          }
         };
 
         summaryBtns.append(speakSummary, stopSummary, goArticle);
@@ -2078,11 +2152,9 @@ function renderChatLogUI() {
 
         summaryBox.append(summaryTop, summaryBody);
 
-        // 同じマス内に本文 → 要約 の順で追加
         div.append(mainBox, summaryBox);
 
       } else {
-        // 要約なし → 本文だけ
         const mainBox = document.createElement('div');
         mainBox.className = 'ai-block';
 
@@ -2518,9 +2590,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'featureModal') closeFeatureModal();
   });
 
+  // ウィンドウリサイズ時に履歴ボタン表示を更新
+  window.addEventListener('resize', () => {
+    forceUpdateSidebarButtons();
+  });
+
   forceUpdateSidebarButtons();
 });
 </script>
 
 </body>
 </html>
+
+<body>
