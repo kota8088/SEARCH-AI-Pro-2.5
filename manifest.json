@@ -1,0 +1,24 @@
+{
+  "name": "SEARCH-AI Pro2.5",
+  "short_name": "SEARCH-AI",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#071025",
+  "background_color": "#03050d",
+  "icons": [
+    {
+      "src": "/images/icon/android.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/icon/iphone.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
