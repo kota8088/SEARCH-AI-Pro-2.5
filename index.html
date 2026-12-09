@@ -623,6 +623,30 @@ footer {
   border-top: 1px solid rgba(0,234,255,0.15);
 }
 
+.composer-toolbar {
+  max-width: 900px; margin: 0 auto 9px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.mode-toggle {
+  flex-shrink: 0;
+  padding: 7px 11px; border-radius: 8px;
+  background: rgba(255,255,255,0.045);
+  color: #b6d4ee; border: 1px solid rgba(140,180,255,0.22);
+  cursor: pointer; font-weight: 700; font-family: inherit;
+}
+
+.mode-toggle.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(0,234,255,0.20), rgba(155,92,255,0.20));
+  border-color: rgba(0,234,255,0.58);
+  box-shadow: 0 0 10px rgba(0,234,255,0.12);
+}
+
+.mode-hint {
+  color: #8ba5c5; font-size: 0.8rem; line-height: 1.4;
+}
+
 .input-box {
   max-width: 900px; margin: 0 auto;
   display: flex; gap: 9px;
@@ -654,6 +678,15 @@ textarea:focus {
   font-family: inherit;
 }
 .send-btn:hover { transform: translateY(-1px); }
+
+.copy-code-btn {
+  padding: 5px 9px; border-radius: 7px;
+  background: rgba(0,234,255,0.08);
+  color: #a7f4ff; border: 1px solid rgba(0,234,255,0.25);
+  cursor: pointer; font-size: 0.78rem; font-weight: 700;
+  font-family: inherit;
+}
+.copy-code-btn:hover { background: rgba(0,234,255,0.16); }
 
 /* ============ モーダル ============ */
 .modal {
@@ -1153,6 +1186,10 @@ textarea:focus {
     <main id="chatLog"></main>
 
     <footer>
+      <div class="composer-toolbar">
+        <button class="mode-toggle" id="modeToggleBtn" type="button" aria-pressed="false"></button>
+        <span class="mode-hint" id="modeHint"></span>
+      </div>
       <div class="input-box">
         <textarea id="promptInput" placeholder="メッセージを入力... (Enter: 送信 / Shift+Enter: 改行)"></textarea>
         <button class="send-btn" id="sendBtn">送信</button>
@@ -1350,6 +1387,7 @@ const state = {
   currentMemoId: null,
   authMode: 'login',
   authBusy: false,
+  codingMode: localStorage.getItem('coding_mode') === 'true',
   lang: localStorage.getItem('app_lang') || 'ja'
 };
 
@@ -1371,6 +1409,11 @@ const TRANSLATIONS = {
     newChat: '＋ 新しいチャット', feature: '機能', settings: '設定',
     signout: 'サインアウト', loginScreen: 'ログイン画面へ',
     promptPlaceholder: 'メッセージを入力... (Enter: 送信 / Shift+Enter: 改行)',
+    normalMode: '💬 通常モード', codingMode: '💻 コーディングモード',
+    normalModeHint: '質問に合わせて回答します。',
+    codingModeHint: 'コードを先に提示し、使い方・解説・手順を続けます。',
+    copyCode: '📋 コードをコピー', codeCopied: 'コードをコピーしました。',
+    codeCopyFailed: 'コードをコピーできませんでした。',
     send: '送信', memoBtn: '📝 メモ', linkBtn: '🔗 リンク',
     memoEditTitle: '✍️ メモ入力・編集',
     memoTitlePlaceholder: 'タイトルを入力...',
@@ -1452,6 +1495,11 @@ const TRANSLATIONS = {
     newChat: '＋ New Chat', feature: 'Features', settings: 'Settings',
     signout: 'Sign Out', loginScreen: 'Back to Login',
     promptPlaceholder: 'Type a message...',
+    normalMode: '💬 Normal mode', codingMode: '💻 Coding mode',
+    normalModeHint: 'Answer based on your question.',
+    codingModeHint: 'Code first, followed by usage, explanation, and steps.',
+    copyCode: '📋 Copy code', codeCopied: 'Code copied.',
+    codeCopyFailed: 'Could not copy the code.',
     send: 'Send', memoBtn: '📝 Memo', linkBtn: '🔗 Links',
     memoEditTitle: '✍️ Edit / Create Memo',
     memoTitlePlaceholder: 'Enter title...',
@@ -1524,6 +1572,11 @@ const TRANSLATIONS = {
     newChat: '＋ 新对话', feature: '功能', settings: '设置',
     signout: '退出', loginScreen: '返回登录',
     promptPlaceholder: '输入消息...',
+    normalMode: '💬 普通模式', codingMode: '💻 编程模式',
+    normalModeHint: '根据问题提供回答。',
+    codingModeHint: '先给出代码，再说明用法、解释和步骤。',
+    copyCode: '📋 复制代码', codeCopied: '代码已复制。',
+    codeCopyFailed: '无法复制代码。',
     send: '发送', memoBtn: '📝 备忘录', linkBtn: '🔗 链接',
     memoEditTitle: '✍️ 编辑备忘录',
     memoTitlePlaceholder: '输入标题...',
@@ -1595,6 +1648,11 @@ const TRANSLATIONS = {
     newChat: '＋ 새 채팅', feature: '기능', settings: '설정',
     signout: '로그아웃', loginScreen: '로그인 화면으로',
     promptPlaceholder: '메시지 입력...',
+    normalMode: '💬 일반 모드', codingMode: '💻 코딩 모드',
+    normalModeHint: '질문에 맞춰 답변합니다.',
+    codingModeHint: '코드를 먼저 제시하고 사용법, 설명, 절차를 이어서 안내합니다.',
+    copyCode: '📋 코드 복사', codeCopied: '코드를 복사했습니다.',
+    codeCopyFailed: '코드를 복사하지 못했습니다.',
     send: '전송', memoBtn: '📝 메모', linkBtn: '🔗 링크',
     memoEditTitle: '✍️ 메모 편집',
     memoTitlePlaceholder: '제목 입력...',
@@ -1711,6 +1769,7 @@ function applyLanguage() {
   setText('featureLabel', 'feature');
   setText('signoutLabel', state.isGuest ? 'loginScreen' : 'signout');
   el('promptInput').placeholder = t('promptPlaceholder');
+  updateCodingModeUI();
   setText('sendBtn', 'send');
   setText('tabMemoBtn', 'memoBtn');
   setText('tabLinkBtn', 'linkBtn');
@@ -2353,6 +2412,14 @@ function renderChatLogUI() {
       const answerBtns = document.createElement('div');
       answerBtns.className = 'ai-block-btns';
 
+      if (item.codingMode && extractCodeBlocks(item.text).length > 0) {
+        const copyCode = document.createElement('button');
+        copyCode.className = 'copy-code-btn';
+        copyCode.textContent = t('copyCode');
+        copyCode.onclick = () => copyCodeFromText(item.text);
+        answerBtns.appendChild(copyCode);
+      }
+
       const speakAnswer = document.createElement('button');
       speakAnswer.className = 'speech-btn';
       speakAnswer.textContent = t('speak');
@@ -2394,18 +2461,23 @@ async function sendMessage() {
   const text = input.value.trim();
   if (!text) return;
 
+  const codingMode = state.codingMode;
   const sessionId = state.currentSessionId;
   appendUserMsgUI(text);
   state.chatHistory.push({ role: 'user', text });
   autoSaveCurrentSession(sessionId);
   input.value = '';
 
-  const placeholder = { role: 'ai', text: t('generating'), isGenerating: true };
+  const placeholder = { role: 'ai', text: t('generating'), isGenerating: true, codingMode };
   state.chatHistory.push(placeholder);
   renderChatLogUI();
 
   try {
-    const structuredPrompt = `質問に直接回答してください。情報を求める質問には、重要な点を整理して簡潔にまとめてください。
+    const codingInstructions = codingMode
+      ? `コーディングモードです。依頼を正確に満たす、実行・適用可能なコードを優先してください。既存コードの修正では、提示された環境や既存仕様に合わせて必要最小限の変更にしてください。不明な仕様や前提は明記し、存在を確認できないAPI・依存関係・動作を作り上げないでください。
+コードが必要な依頼では、コピーしやすいように完成したコードを言語名付きのコードブロックで最初に提示し、その後に「使い方」「解説」「手順」を簡潔に説明してください。変更依頼では、変更箇所と適用・確認方法も説明してください。コード不要の質問にはコードを無理に付けず、手順と理由を説明してください。回答は質問者の使用言語に合わせてください。`
+      : '';
+    const structuredPrompt = `${codingInstructions}${codingInstructions ? '\n\n' : ''}質問に直接回答してください。情報を求める質問には、重要な点を整理して簡潔にまとめてください。
 別個の要約セクションや「要約」「本文」などの見出しは付けず、必要な説明だけを一つの回答として出力してください。
 
 【質問】
@@ -2435,6 +2507,55 @@ ${text}`;
 
   autoSaveCurrentSession(sessionId);
   renderChatLogUI();
+}
+
+function updateCodingModeUI() {
+  const button = document.getElementById('modeToggleBtn');
+  const hint = document.getElementById('modeHint');
+  if (!button || !hint) return;
+  button.textContent = t(state.codingMode ? 'codingMode' : 'normalMode');
+  button.classList.toggle('active', state.codingMode);
+  button.setAttribute('aria-pressed', String(state.codingMode));
+  hint.textContent = t(state.codingMode ? 'codingModeHint' : 'normalModeHint');
+}
+
+function toggleCodingMode() {
+  state.codingMode = !state.codingMode;
+  localStorage.setItem('coding_mode', String(state.codingMode));
+  updateCodingModeUI();
+}
+
+function extractCodeBlocks(text) {
+  return [...String(text || '').matchAll(/```[^\n]*\n([\s\S]*?)```/g)]
+    .map(match => match[1].replace(/\n$/, ''));
+}
+
+async function copyCodeFromText(text) {
+  const code = extractCodeBlocks(text).join('\n\n');
+  if (!code) {
+    alert(t('codeCopyFailed'));
+    return;
+  }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+    } else {
+      const temporaryInput = document.createElement('textarea');
+      temporaryInput.value = code;
+      temporaryInput.style.position = 'fixed';
+      temporaryInput.style.opacity = '0';
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      const copied = document.execCommand('copy');
+      temporaryInput.remove();
+      if (!copied) throw new Error('Clipboard copy was rejected');
+    }
+    alert(t('codeCopied'));
+  } catch (error) {
+    console.error('Code copy failed:', error);
+    alert(t('codeCopyFailed'));
+  }
 }
 
 function autoSaveCurrentSession(sessionId) {
@@ -2948,6 +3069,7 @@ async function deleteAccount() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('modeToggleBtn').addEventListener('click', toggleCodingMode);
   document.getElementById('promptInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
