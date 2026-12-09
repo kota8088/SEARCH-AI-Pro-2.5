@@ -560,17 +560,6 @@ main {
   border-left: 3px solid rgba(0,234,255,0.55);
 }
 
-.ai-block:not(.summary-block) {
-  border-left-color: rgba(0,234,255,0.55);
-}
-
-.ai-block.summary-block {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px dashed rgba(155,92,255,0.45);
-  border-left: 3px solid rgba(155,92,255,0.65);
-}
-
 .ai-block-header {
   display: flex;
   justify-content: space-between;
@@ -586,8 +575,6 @@ main {
   color: #76efff;
   letter-spacing: 0.3px;
 }
-.summary-block .ai-block-title { color: #d0b8ff; }
-
 .ai-block-btns {
   display: flex;
   gap: 6px;
@@ -602,10 +589,6 @@ main {
   font-size: 0.95rem;
   word-break: break-word;
 }
-.summary-block .ai-block-body {
-  color: #e0d3ff;
-}
-
 .speech-btn {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(0,234,255,0.24);
@@ -1158,6 +1141,7 @@ textarea:focus {
           <button data-lang="ko" onclick="setLanguage('ko')">한</button>
         </div>
 
+        <button class="btn admin-only" onclick="openAdminPasswordModal()" id="adminPasswordBtn"><span id="adminPasswordLabel">🔑 パスワードを変更</span></button>
         <button class="btn" onclick="openSettingsModal()" id="settingsBtn">⚙️ <span id="settingsLabel">設定</span></button>
         <button class="btn" onclick="openFeatureModal()" id="featureBtn">⚡ <span id="featureLabel">機能</span></button>
         <button class="btn signout" onclick="handleSignOut()" id="signoutBtn">
@@ -1241,7 +1225,7 @@ textarea:focus {
     <div class="tab-content active" id="generalTab">
       <div class="settings-panel">
 
-        <div class="settings-section">
+        <div class="settings-section" id="settingsUsernameSection">
           <div class="settings-title" id="settingsUsernameTitle">👤 ユーザー名の変更</div>
           <div class="settings-desc" id="settingsUsernameDesc">
             現在の <code>@search.com</code> の前の部分を変更します。
@@ -1427,10 +1411,8 @@ const TRANSLATIONS = {
     addFailed: '追加に失敗しました: ', updateFailed: '更新に失敗: ',
     deleteFailed: '削除に失敗: ', openLink: '🔗 開く',
     edit: '✏️', del: '🗑️',
-    bodyLabel: '📄 本文', summaryLabel: '📝 要約',
+    answerLabel: '💬 回答',
     speak: '🔊 読み上げ', stop: '⏹️ 停止',
-    goSummary: '⬇ 要約へ移動', goArticle: '⬆ 本文へ移動',
-    noSummary: '要約はありません',
     generating: '⏳ 生成中...',
     settingsGeneral: '⚙️ 一般', settingsDanger: '⚠️ 危険',
     settingsUsernameTitle: '👤 ユーザー名の変更',
@@ -1501,10 +1483,8 @@ const TRANSLATIONS = {
     addFailed: 'Failed to add: ', updateFailed: 'Failed to update: ',
     deleteFailed: 'Failed to delete: ', openLink: '🔗 Open',
     edit: '✏️', del: '🗑️',
-    bodyLabel: '📄 Answer', summaryLabel: '📝 Summary',
+    answerLabel: '💬 Answer',
     speak: '🔊 Speak', stop: '⏹️ Stop',
-    goSummary: '⬇ To Summary', goArticle: '⬆ To Answer',
-    noSummary: 'No summary',
     generating: '⏳ Generating...',
     settingsGeneral: '⚙️ General', settingsDanger: '⚠️ Danger',
     settingsUsernameTitle: '👤 Change Username',
@@ -1574,10 +1554,8 @@ const TRANSLATIONS = {
     addFailed: '添加失败：', updateFailed: '更新失败：',
     deleteFailed: '删除失败：', openLink: '🔗 打开',
     edit: '✏️', del: '🗑️',
-    bodyLabel: '📄 正文', summaryLabel: '📝 摘要',
+    answerLabel: '💬 回答',
     speak: '🔊 朗读', stop: '⏹️ 停止',
-    goSummary: '⬇ 到摘要', goArticle: '⬆ 到正文',
-    noSummary: '没有摘要',
     generating: '⏳ 生成中...',
     settingsGeneral: '⚙️ 一般', settingsDanger: '⚠️ 危险',
     settingsUsernameTitle: '👤 修改用户名',
@@ -1647,10 +1625,8 @@ const TRANSLATIONS = {
     addFailed: '추가 실패: ', updateFailed: '업데이트 실패: ',
     deleteFailed: '삭제 실패: ', openLink: '🔗 열기',
     edit: '✏️', del: '🗑️',
-    bodyLabel: '📄 본문', summaryLabel: '📝 요약',
+    answerLabel: '💬 답변',
     speak: '🔊 읽기', stop: '⏹️ 정지',
-    goSummary: '⬇ 요약으로', goArticle: '⬆ 본문으로',
-    noSummary: '요약 없음',
     generating: '⏳ 생성 중...',
     settingsGeneral: '⚙️ 일반', settingsDanger: '⚠️ 위험',
     settingsUsernameTitle: '👤 사용자 이름 변경',
@@ -1756,6 +1732,7 @@ function applyLanguage() {
   setText('settingsUsernameDesc', 'settingsUsernameDesc');
   setText('settingsPasswordTitle', 'settingsPasswordTitle');
   setText('settingsPasswordDesc', 'settingsPasswordDesc');
+  setText('adminPasswordLabel', 'changePassword');
   setText('settingsDangerTitle', 'settingsDangerTitle');
   setText('settingsDangerDesc', 'settingsDangerDesc');
   setText('labelCurrentUsername', 'labelCurrentUsername');
@@ -1859,23 +1836,17 @@ function stopSpeech() {
 }
 
 /* ========================================================
-   AI応答を「要約」「本文」に分ける
+   AI応答から単一の回答を取り出す
    ======================================================== */
 
 function parseAiResponse(rawText) {
   const text = String(rawText || '').trim();
-
   const summaryMatch = text.match(/【要約】\s*([\s\S]*?)(?=\s*【本文】|$)/);
   const bodyMatch = text.match(/【本文】\s*([\s\S]*)$/);
 
-  if (summaryMatch && bodyMatch) {
-    return {
-      summary: summaryMatch[1].trim(),
-      body: bodyMatch[1].trim()
-    };
-  }
-
-  return { summary: '', body: text };
+  if (summaryMatch) return summaryMatch[1].trim();
+  if (bodyMatch) return bodyMatch[1].trim();
+  return text.replace(/^【(?:要約|本文)】\s*/gm, '').trim();
 }
 
 /* ========================================================
@@ -1920,6 +1891,7 @@ async function handleAuthSubmit() {
       });
       if (error) throw error;
       if (!data.user) throw new Error(t('errAccountFailed'));
+      if (data.user.identities?.length === 0) throw new Error(t('errUserExists'));
       if (data.session) {
         await handleAuthSuccess(data.user);
       } else {
@@ -2105,6 +2077,16 @@ function updateUserBadge() {
 }
 
 function updateAdminUI() {
+  const settingsButton = document.getElementById('settingsBtn');
+  if (settingsButton) {
+    settingsButton.style.display = state.isAdmin ? 'none' : '';
+  }
+
+  const adminPasswordButton = document.getElementById('adminPasswordBtn');
+  if (adminPasswordButton) {
+    adminPasswordButton.classList.toggle('show', state.isAdmin);
+  }
+
   const form = document.getElementById('linkAdminForm');
   if (!form) return;
   if (state.isAdmin) {
@@ -2357,141 +2339,39 @@ function renderChatLogUI() {
         return;
       }
 
-      if (item.summary) {
-        const articleId = `article-${index}`;
-        const summaryId = `summary-${index}`;
+      const answerBox = document.createElement('div');
+      answerBox.className = 'ai-block';
 
-        // 本文ブロック
-        const mainBox = document.createElement('div');
-        mainBox.id = articleId;
-        mainBox.className = 'ai-block';
+      const answerTop = document.createElement('div');
+      answerTop.className = 'ai-block-header';
 
-        const mainTop = document.createElement('div');
-        mainTop.className = 'ai-block-header';
+      const answerTitle = document.createElement('span');
+      answerTitle.className = 'ai-block-title';
+      answerTitle.textContent = t('answerLabel');
+      answerTop.appendChild(answerTitle);
 
-        const mainTitle = document.createElement('span');
-        mainTitle.className = 'ai-block-title';
-        mainTitle.textContent = t('bodyLabel');
-        mainTop.appendChild(mainTitle);
+      const answerBtns = document.createElement('div');
+      answerBtns.className = 'ai-block-btns';
 
-        const mainBtns = document.createElement('div');
-        mainBtns.className = 'ai-block-btns';
+      const speakAnswer = document.createElement('button');
+      speakAnswer.className = 'speech-btn';
+      speakAnswer.textContent = t('speak');
+      speakAnswer.onclick = () => speakText(item.text, state.lang);
 
-        const speakMain = document.createElement('button');
-        speakMain.className = 'speech-btn';
-        speakMain.textContent = t('speak');
-        speakMain.onclick = () => speakText(item.text, state.lang);
+      const stopAnswer = document.createElement('button');
+      stopAnswer.className = 'speech-btn stop-btn';
+      stopAnswer.textContent = t('stop');
+      stopAnswer.onclick = () => stopSpeech();
 
-        const stopMain = document.createElement('button');
-        stopMain.className = 'speech-btn stop-btn';
-        stopMain.textContent = t('stop');
-        stopMain.onclick = () => stopSpeech();
+      answerBtns.append(speakAnswer, stopAnswer);
+      answerTop.appendChild(answerBtns);
 
-        const goSummary = document.createElement('button');
-        goSummary.className = 'speech-btn';
-        goSummary.textContent = t('goSummary');
-        goSummary.onclick = () => {
-          const mainEl = document.getElementById('chatLog');
-          const target = document.getElementById(summaryId);
-          if (mainEl && target) {
-            const offset = target.offsetTop - mainEl.offsetTop - 20;
-            mainEl.scrollTo({ top: offset, behavior: 'smooth' });
-          }
-        };
+      const answerBody = document.createElement('div');
+      answerBody.className = 'ai-block-body';
+      answerBody.textContent = item.text;
 
-        mainBtns.append(speakMain, stopMain, goSummary);
-        mainTop.appendChild(mainBtns);
-
-        const mainBody = document.createElement('div');
-        mainBody.className = 'ai-block-body';
-        mainBody.textContent = item.text;
-
-        mainBox.append(mainTop, mainBody);
-
-        // 要約ブロック
-        const summaryBox = document.createElement('div');
-        summaryBox.id = summaryId;
-        summaryBox.className = 'ai-block summary-block';
-
-        const summaryTop = document.createElement('div');
-        summaryTop.className = 'ai-block-header';
-
-        const summaryTitle = document.createElement('span');
-        summaryTitle.className = 'ai-block-title';
-        summaryTitle.textContent = t('summaryLabel');
-        summaryTop.appendChild(summaryTitle);
-
-        const summaryBtns = document.createElement('div');
-        summaryBtns.className = 'ai-block-btns';
-
-        const speakSummary = document.createElement('button');
-        speakSummary.className = 'speech-btn';
-        speakSummary.textContent = t('speak');
-        speakSummary.onclick = () => speakText(item.summary, state.lang);
-
-        const stopSummary = document.createElement('button');
-        stopSummary.className = 'speech-btn stop-btn';
-        stopSummary.textContent = t('stop');
-        stopSummary.onclick = () => stopSpeech();
-
-        const goArticle = document.createElement('button');
-        goArticle.className = 'speech-btn';
-        goArticle.textContent = t('goArticle');
-        goArticle.onclick = () => {
-          const mainEl = document.getElementById('chatLog');
-          const target = document.getElementById(articleId);
-          if (mainEl && target) {
-            const offset = target.offsetTop - mainEl.offsetTop - 20;
-            mainEl.scrollTo({ top: offset, behavior: 'smooth' });
-          }
-        };
-
-        summaryBtns.append(speakSummary, stopSummary, goArticle);
-        summaryTop.appendChild(summaryBtns);
-
-        const summaryBody = document.createElement('div');
-        summaryBody.className = 'ai-block-body';
-        summaryBody.textContent = item.summary;
-
-        summaryBox.append(summaryTop, summaryBody);
-
-        div.append(mainBox, summaryBox);
-
-      } else {
-        const mainBox = document.createElement('div');
-        mainBox.className = 'ai-block';
-
-        const mainTop = document.createElement('div');
-        mainTop.className = 'ai-block-header';
-
-        const mainTitle = document.createElement('span');
-        mainTitle.className = 'ai-block-title';
-        mainTitle.textContent = t('bodyLabel');
-        mainTop.appendChild(mainTitle);
-
-        const mainBtns = document.createElement('div');
-        mainBtns.className = 'ai-block-btns';
-
-        const speakMain = document.createElement('button');
-        speakMain.className = 'speech-btn';
-        speakMain.textContent = t('speak');
-        speakMain.onclick = () => speakText(item.text, state.lang);
-
-        const stopMain = document.createElement('button');
-        stopMain.className = 'speech-btn stop-btn';
-        stopMain.textContent = t('stop');
-        stopMain.onclick = () => stopSpeech();
-
-        mainBtns.append(speakMain, stopMain);
-        mainTop.appendChild(mainBtns);
-
-        const mainBody = document.createElement('div');
-        mainBody.className = 'ai-block-body';
-        mainBody.textContent = item.text;
-
-        mainBox.append(mainTop, mainBody);
-        div.appendChild(mainBox);
-      }
+      answerBox.append(answerTop, answerBody);
+      div.appendChild(answerBox);
 
       chatLog.appendChild(div);
     }
@@ -2525,16 +2405,8 @@ async function sendMessage() {
   renderChatLogUI();
 
   try {
-    const structuredPrompt = `【重要指示】
-あなたは質問に対して、必ず次の形式で回答してください。
-
-【要約】
-（質問への回答を2〜4文で簡潔にまとめる。本文の内容を要約すること。本文の冒頭をそのままコピーしないこと）
-
-【本文】
-（質問への詳細な回答。理由・手順・例・注意点などを含めて、わかりやすく説明する）
-
-必ず「【要約】」「【本文】」の見出しを付けてください。
+    const structuredPrompt = `質問に直接回答してください。情報を求める質問には、重要な点を整理して簡潔にまとめてください。
+別個の要約セクションや「要約」「本文」などの見出しは付けず、必要な説明だけを一つの回答として出力してください。
 
 【質問】
 ${text}`;
@@ -2553,14 +2425,11 @@ ${text}`;
       reply = 'エラー: サーバー応答 ' + res.status;
     }
 
-    const parsed = parseAiResponse(reply);
-    placeholder.text = parsed.body;
-    placeholder.summary = parsed.summary;
+    placeholder.text = parseAiResponse(reply);
     delete placeholder.isGenerating;
 
   } catch (e) {
     placeholder.text = '通信エラー: ' + e.message;
-    placeholder.summary = '';
     delete placeholder.isGenerating;
   }
 
@@ -2857,10 +2726,17 @@ function switchTab(e, tabId) {
    ======================================================== */
 
 function openSettingsModal() {
+  if (state.isAdmin) return;
   if (state.isGuest) {
     alert(t('guestCantSettings'));
     return;
   }
+  document.getElementById('settingsModal').classList.add('show');
+  initializeSettings();
+}
+
+function openAdminPasswordModal() {
+  if (!state.isAdmin || !state.user) return;
   document.getElementById('settingsModal').classList.add('show');
   initializeSettings();
 }
@@ -2887,6 +2763,9 @@ function initializeSettings() {
     const cur = document.getElementById('currentUsernameInput');
     if (cur) cur.value = state.user.username;
   }
+
+  const usernameSection = document.getElementById('settingsUsernameSection');
+  if (usernameSection) usernameSection.style.display = state.isAdmin ? 'none' : '';
 
   const dangerTab = document.getElementById('tabDangerBtn');
   const dangerContent = document.getElementById('dangerTab');
