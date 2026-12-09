@@ -589,6 +589,12 @@ main {
   font-size: 0.95rem;
   word-break: break-word;
 }
+.ai-output-warning {
+  margin-top: 10px;
+  color: #ffbf78;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
 .speech-btn {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(0,234,255,0.24);
@@ -1414,6 +1420,7 @@ const TRANSLATIONS = {
     codingModeHint: 'コードを先に提示し、使い方・解説・手順を続けます。',
     copyCode: '📋 コードをコピー', codeCopied: 'コードをコピーしました。',
     codeCopyFailed: 'コードをコピーできませんでした。',
+    codeOutputTruncated: '出力上限に達したため、コードが途中で切れている可能性があります。完全なコードではありません。',
     send: '送信', memoBtn: '📝 メモ', linkBtn: '🔗 リンク',
     memoEditTitle: '✍️ メモ入力・編集',
     memoTitlePlaceholder: 'タイトルを入力...',
@@ -1500,6 +1507,7 @@ const TRANSLATIONS = {
     codingModeHint: 'Code first, followed by usage, explanation, and steps.',
     copyCode: '📋 Copy code', codeCopied: 'Code copied.',
     codeCopyFailed: 'Could not copy the code.',
+    codeOutputTruncated: 'The output limit was reached. The code may be incomplete.',
     send: 'Send', memoBtn: '📝 Memo', linkBtn: '🔗 Links',
     memoEditTitle: '✍️ Edit / Create Memo',
     memoTitlePlaceholder: 'Enter title...',
@@ -1577,6 +1585,7 @@ const TRANSLATIONS = {
     codingModeHint: '先给出代码，再说明用法、解释和步骤。',
     copyCode: '📋 复制代码', codeCopied: '代码已复制。',
     codeCopyFailed: '无法复制代码。',
+    codeOutputTruncated: '已达到输出上限，代码可能不完整。',
     send: '发送', memoBtn: '📝 备忘录', linkBtn: '🔗 链接',
     memoEditTitle: '✍️ 编辑备忘录',
     memoTitlePlaceholder: '输入标题...',
@@ -1653,6 +1662,7 @@ const TRANSLATIONS = {
     codingModeHint: '코드를 먼저 제시하고 사용법, 설명, 절차를 이어서 안내합니다.',
     copyCode: '📋 코드 복사', codeCopied: '코드를 복사했습니다.',
     codeCopyFailed: '코드를 복사하지 못했습니다.',
+    codeOutputTruncated: '출력 한도에 도달해 코드가 불완전할 수 있습니다.',
     send: '전송', memoBtn: '📝 메모', linkBtn: '🔗 링크',
     memoEditTitle: '✍️ 메모 편집',
     memoTitlePlaceholder: '제목 입력...',
@@ -2438,6 +2448,12 @@ function renderChatLogUI() {
       answerBody.textContent = item.text;
 
       answerBox.append(answerTop, answerBody);
+      if (item.incomplete) {
+        const warning = document.createElement('div');
+        warning.className = 'ai-output-warning';
+        warning.textContent = t('codeOutputTruncated');
+        answerBox.appendChild(warning);
+      }
       div.appendChild(answerBox);
 
       chatLog.appendChild(div);
@@ -2474,8 +2490,8 @@ async function sendMessage() {
 
   try {
     const codingInstructions = codingMode
-      ? `コーディングモードです。依頼を正確に満たす、実行・適用可能なコードを優先してください。既存コードの修正では、提示された環境や既存仕様に合わせて必要最小限の変更にしてください。不明な仕様や前提は明記し、存在を確認できないAPI・依存関係・動作を作り上げないでください。
-コードが必要な依頼では、コピーしやすいように完成したコードを言語名付きのコードブロックで最初に提示し、その後に「使い方」「解説」「手順」を簡潔に説明してください。変更依頼では、変更箇所と適用・確認方法も説明してください。コード不要の質問にはコードを無理に付けず、手順と理由を説明してください。回答は質問者の使用言語に合わせてください。`
+      ? `コーディングモードです。依頼を正確に満たす、実行・適用可能なコードを優先してください。既存コードの修正では、提示された環境や既存仕様に合わせてください。不明な仕様や前提は明記し、存在を確認できないAPI・依存関係・動作を作り上げないでください。
+コードが必要な依頼では、完成したコード全体を省略せず、言語名付きコードブロックで最初に提示してください。「...」などの省略、抜粋、未完成の疑似コード、差分だけの回答は禁止です。複数ファイルの場合は各ファイルを個別のコードブロックで完全に出力してください。コードを出し切った後に、使い方・解説・手順を簡潔に説明してください。説明よりコードの完全性を優先してください。コード不要の質問にはコードを無理に付けず、手順と理由を説明してください。回答は質問者の使用言語に合わせてください。`
       : '';
     const structuredPrompt = `${codingInstructions}${codingInstructions ? '\n\n' : ''}質問に直接回答してください。情報を求める質問には、重要な点を整理して簡潔にまとめてください。
 別個の要約セクションや「要約」「本文」などの見出しは付けず、必要な説明だけを一つの回答として出力してください。
@@ -2486,13 +2502,15 @@ ${text}`;
     const res = await fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: structuredPrompt })
+      body: JSON.stringify({ prompt: structuredPrompt, codingMode })
     });
 
     let reply = '';
     if (res.ok) {
       const data = await res.json();
       reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text || '（応答なし）';
+      placeholder.incomplete = codingMode &&
+        data?.candidates?.[0]?.finishReason === 'MAX_TOKENS';
     } else {
       reply = 'エラー: サーバー応答 ' + res.status;
     }
